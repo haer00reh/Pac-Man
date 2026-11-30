@@ -20,6 +20,7 @@ class GameScreen(Screen):
         self.caption_text: str = "Game Screen"
         self.drawer: Drawer = Drawer(self.game)
         py.display.set_caption(self.caption_text)
+        self.timer: float = 0
 
     def get_score(self) -> py.Surface:
         return (Font.H2.value.render(
@@ -63,8 +64,14 @@ class GameScreen(Screen):
 
     def update(self, dt: float, surface: py.Surface) -> None:
         self.game.update(dt)
+        if self.timer >= 0.12:
+            self.timer = 0
+            self.drawer.togle = not self.drawer.togle
+        else:
+            self.timer += dt
         if self.game.level_completed is True:
             self.drawer.update(self.game, surface)
+            self.game.level_completed = False
             self.game.level_completed = False
         if (self.game.status == "game_over"):
             self.next_screen = Screens.GAMEOVERSCREEN
