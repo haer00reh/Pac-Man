@@ -59,8 +59,8 @@ class Ghost(BaseModel):
     y: int
     prev_x: int = 0
     prev_y: int = 0
-    visual_x: float = 0.0
-    visual_y: float = 0.0
+    visual_x: float
+    visual_y: float
     start_x: int
     start_y: int
     pacman: Pacman

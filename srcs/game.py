@@ -9,8 +9,8 @@ from srcs.ghosts import Blinky, Clyde, Inky, Pinky
 from enum import Enum
 
 FULL_WALL = 15
-PACMAN_STEP = 0.4
-GHOST_STEP = 1
+PACMAN_STEP = 0.3
+GHOST_STEP = 0.6
 FRIGHTENED_TIME = 8.0
 
 DIRECTIONS: dict[str, tuple[int, int, int, int]] = {
@@ -19,6 +19,13 @@ DIRECTIONS: dict[str, tuple[int, int, int, int]] = {
     "south": (0, 1, 4, 1),
     "west": (-1, 0, 8, 2),
 }
+
+
+class Cheats(Enum):
+    INVINCIBLE = "invincible"
+    FREEZE_GHOSTS = "freeze_ghosts"
+    SKIP_LEVEL = "skip_level"
+    BACK_SKIP = "back_skip"
 
 
 class Direction(Enum):
@@ -49,6 +56,7 @@ class Game(BaseModel):
     ghost_acc: float = 0.0
     size: tuple[int, int] = (0, 0)
     level_completed: bool = False
+    cheats: dict[Cheats, bool] = Field(default_factory=dict)
 
     @classmethod
     def _getconfig(cls, file_path: str | None):
@@ -65,6 +73,7 @@ class Game(BaseModel):
         self.config.extract()
 
         random.seed(self.config.seed)
+        self.cheats = {cheat: False for cheat in Cheats}
         self.load_level(0)
         self.status = "running"
 
@@ -149,7 +158,7 @@ class Game(BaseModel):
         for ghost_cls, (cx, cy) in zip((Blinky, Clyde, Inky, Pinky), corners):
             self.state.ghosts.append(ghost_cls(
                 x=cx, start_x=cx, y=cy, start_y=cy, state="alive",
-                score=self.config.point_per_ghost, pacman=self.state.pacman,
+                score=self.config.point_per_ghost, pacman=self.state.pacman, visual_x=cx, visual_y=cy
             ))
             self.state.super_pacgums.append(SuperPacGum(
                 x=cx, y=cy, eaten=False, score=self.config.point_per_sgum,
@@ -306,6 +315,12 @@ class Game(BaseModel):
         return (all(g.eaten for g in self.state.pacgums)
                 and all(g.eaten for g in self.state.super_pacgums))
 
+
+    def previous_level(self) -> None:
+        if self.level_index > 0:
+            self.load_level(self.level_index - 1)
+        self.level_completed = True
+
     def advance_level(self) -> None:
         next_index = self.level_index + 1
         if next_index >= len(self.config.data.get("level", [])):
@@ -321,24 +336,32 @@ class Game(BaseModel):
 
         self.time_left -= delta_time
         self.update_frightened(delta_time)
+        if self.cheats[Cheats.SKIP_LEVEL]:
+            self.advance_level()
+            self.cheats[Cheats.SKIP_LEVEL] = False
+        if self.cheats[Cheats.BACK_SKIP]:
+            self.previous_level()
+            self.cheats[Cheats.BACK_SKIP] = False
 
         self.pacman_acc += delta_time
         while self.pacman_acc >= PACMAN_STEP and self.status == "running":
             self.pacman_acc -= PACMAN_STEP
             self.update_pacman()
             self.check_gums_collisions()
-            self.check_ghost_collisions()
-            print("loop1")
+            if not self.cheats[Cheats.INVINCIBLE]:
+                self.check_ghost_collisions()
 
         self.ghost_acc += delta_time
         while self.ghost_acc >= GHOST_STEP and self.status == "running":
             self.ghost_acc -= GHOST_STEP
-            self.update_ghosts()
-            self.check_ghost_collisions()
-            print("loop2")
+            if not self.cheats[Cheats.FREEZE_GHOSTS]:
+                self.update_ghosts()
+            if not self.cheats[Cheats.INVINCIBLE]:
+                self.check_ghost_collisions()
 
         self.update_visuals()
-        self.update_ghost_visuals()
+        if not self.cheats[Cheats.FREEZE_GHOSTS]:
+            self.update_ghost_visuals()
         if self.status != "running":
             return
         if self.check_game_over():

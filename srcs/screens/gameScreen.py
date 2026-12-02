@@ -1,10 +1,11 @@
 from srcs.screens.screen import Screen, Screens, Font
 from srcs.drawer import Drawer
 import pygame as py
-from srcs.game import Game
+from srcs.game import Game, Cheats
 import sys
 from srcs.game import Direction
 from srcs.config import GameResults
+from enum import Enum
 
 
 class GameScreen(Screen):
@@ -83,6 +84,8 @@ class GameScreen(Screen):
                 self.game.level_index + 1,
                 self.game.config.highscore_file
                 )
+    def toggle_cheat(self, cheat: Cheats) -> None:
+        self.game.cheats[cheat] = not self.game.cheats[cheat]
 
     def event_handler(self, events) -> None:
         for e in events:
@@ -95,3 +98,11 @@ class GameScreen(Screen):
                     self.game.set_direction(Direction.NORTH)
                 elif e.key == py.K_DOWN:
                     self.game.set_direction(Direction.SOUTH)
+                elif e.key == py.K_n:
+                    self.toggle_cheat(Cheats.SKIP_LEVEL)
+                elif e.key == py.K_i:
+                    self.toggle_cheat(Cheats.INVINCIBLE)
+                elif e.key == py.K_f:
+                    self.toggle_cheat(Cheats.FREEZE_GHOSTS)
+                elif e.key == py.K_b:
+                    self.toggle_cheat(Cheats.BACK_SKIP)
