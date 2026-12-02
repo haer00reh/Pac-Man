@@ -16,7 +16,6 @@ class Config(BaseModel):
     lives: int = 3
     point_per_gum: int = 0
     point_per_sgum: int = 0
-    cheats_flag: bool = False
     point_per_ghost: int = 0
     highscore_file: str = 'highscores.json'
 
@@ -69,7 +68,6 @@ class Config(BaseModel):
         self.point_per_gum = self.data.get("points_per_pacgum", 1)
         self.point_per_sgum = self.data.get("points_per_super_pacgum", 3)
         self.point_per_ghost = self.data.get("points_per_ghost", 6)
-        self.cheats_flag = self.data.get("cheats", False)
 
 
 class GameState(BaseModel):
