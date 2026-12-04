@@ -269,7 +269,8 @@ class Game(BaseModel):
             if ghost.edible:
                 self.eat_ghost(ghost)
             else:
-                self.lose_life()
+                if not self.cheats[Cheats.INVINCIBLE]:
+                    self.lose_life()
                 return
 
     def frighten_ghosts(self) -> None:
@@ -348,16 +349,14 @@ class Game(BaseModel):
             self.pacman_acc -= PACMAN_STEP
             self.update_pacman()
             self.check_gums_collisions()
-            if not self.cheats[Cheats.INVINCIBLE]:
-                self.check_ghost_collisions()
+            self.check_ghost_collisions()
 
         self.ghost_acc += delta_time
         while self.ghost_acc >= GHOST_STEP and self.status == "running":
             self.ghost_acc -= GHOST_STEP
             if not self.cheats[Cheats.FREEZE_GHOSTS]:
                 self.update_ghosts()
-            if not self.cheats[Cheats.INVINCIBLE]:
-                self.check_ghost_collisions()
+            self.check_ghost_collisions()
 
         self.update_visuals()
         if not self.cheats[Cheats.FREEZE_GHOSTS]:

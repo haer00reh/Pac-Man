@@ -70,6 +70,8 @@ class Ghost(BaseModel):
     def respawn(self) -> None:
         self.x = self.start_x
         self.y = self.start_y
+        self.visual_x = float(self.start_x)
+        self.visual_y = float(self.start_y)
         self.state = "alive"
         self.edible = False
 
