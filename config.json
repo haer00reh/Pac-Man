@@ -13,13 +13,13 @@
     "points_per_ghost": 200,
 
     # Maze generation
-    "seed": 42,
-    "cheats": true,
+    "seemd": 42,
+    "chemats": true,
     # Level definitions
     "level": [
         {
-            "width": 25, #Asssf
-            "height": 25
+            "width": 12, #Asssf
+            "height": 12
         },
         {
             "width": 20,

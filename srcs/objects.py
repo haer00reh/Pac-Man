@@ -1,4 +1,3 @@
-import random
 from collections import deque
 from pydantic import BaseModel
 
@@ -129,10 +128,14 @@ class Ghost(BaseModel):
             self.prev_y = self.y
             self.x, self.y = step
 
-    def wander(self, maze: list[list[int]], rng: random.Random) -> None:
+    def run(self, maze: list[list[int]]) -> None:
         """Used while the ghost is edible."""
         options = open_neighbors(self.x, self.y, maze)
         if options:
             self.prev_x = self.x
             self.prev_y = self.y
-            self.x, self.y = rng.choice(options)
+            farthest = max(options, key=lambda pos:
+                (pos[0] - self.pacman.x) ** 2 +
+                (pos[1] - self.pacman.y) ** 2
+            )
+            self.x, self.y = farthest

@@ -19,7 +19,7 @@ DIRECTIONS: dict[str, tuple[int, int, int, int]] = {
     "south": (0, 1, 4, 1),
     "west": (-1, 0, 8, 2),
 }
-
+RED = "\033[91m"
 
 class Cheats(Enum):
     INVINCIBLE = "invincible"
@@ -80,23 +80,23 @@ class Game(BaseModel):
     def load_level(self, level_index: int) -> None:
         levels = self.config.data.get("level")
         if not isinstance(levels, list) or not 0 <= level_index < len(levels):
-            print(f"Level not found: {level_index}", file=sys.stderr)
+            print(f"{RED}Level not found: {level_index}", file=sys.stderr)
             sys.exit(1)
         try:
             dat = levels[level_index]
             self.size = (dat["width"], dat["height"])
         except (KeyError, TypeError):
-            print(f"Invalid level definition: {level_index}", file=sys.stderr)
+            print(f"{RED}Invalid level definition: {level_index}", file=sys.stderr)
             sys.exit(1)
 
         if self.size[0] >= 27 or self.size[1] >= 27:
-            print(f"Invalid width or height for lvl {level_index}, 27 max",
+            print(f"{RED}Invalid width or height for lvl {level_index}, 27 max",
                   file=sys.stderr)
             sys.exit(1)
 
         self.maze = MazeGenerator(seed=self.config.seed, size=self.size).maze
         if not self.maze:
-            print(f"Level not found: {level_index}", file=sys.stderr)
+            print(f"{RED}Level not found: {level_index}", file=sys.stderr)
             sys.exit(1)
 
         self.level_index = level_index
@@ -152,7 +152,7 @@ class Game(BaseModel):
         self.state.pacman = Pacman(x=spawn[0], y=spawn[1], state="alive")
 
         if not all(corner in self.valid_set for corner in corners):
-            print("Invalid corner positions", file=sys.stderr)
+            print(f"{RED}Invalid corner positions", file=sys.stderr)
             sys.exit(1)
 
         for ghost_cls, (cx, cy) in zip((Blinky, Clyde, Inky, Pinky), corners):
@@ -232,7 +232,7 @@ class Game(BaseModel):
                       None)
         for ghost in self.state.ghosts:
             if ghost.edible:
-                ghost.wander(self.maze, self.rng)
+                ghost.run(self.maze)
             else:
                 ghost.chase(self.maze, blinky)
 
