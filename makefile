@@ -5,5 +5,15 @@ all:
 # 	clear
 
 clean:
-	@rm -rf srcs/__pycache* srcs/*/__pycache*
+	@rm -rf srcs/__pycache* srcs/*/__pycache* .mypy_cache
 
+install:
+	uv sync
+
+debug:
+	uv run python3 -m pdb pac-man.py config.json
+
+
+lint:
+	flake8 pac-man.py srcs/*.py
+	mypy pac-man.py --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
