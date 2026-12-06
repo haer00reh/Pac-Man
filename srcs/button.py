@@ -9,8 +9,8 @@ class Button:
         coordinate: Tuple[int, int],
         text: str,
         w: int = 300,
-        h: int = 70
-    ):
+        h: int = 70,
+    ) -> None:
         self.text = text
         self.w = w
         self.h = h
@@ -38,7 +38,7 @@ class Button:
             self.text, True, self.current_text
         )
 
-    def hover(self, mouse_pos):
+    def hover(self, mouse_pos: Tuple[int, int]) -> bool:
         if not (self.rect.collidepoint(mouse_pos) or self.is_hovered):
             return self.is_hovered
         self.is_hovered = self.rect.collidepoint(mouse_pos)
@@ -48,7 +48,7 @@ class Button:
             self.update(1)
         return self.is_hovered
 
-    def update(self, dt):
+    def update(self, dt: float) -> None:
         target = 1.0 if self.is_hovered else 0.0
 
         factor = 1 - pow(0.001, dt)
@@ -71,7 +71,7 @@ class Button:
 
         )
 
-    def draw(self, screen):
+    def draw(self, screen: py.Surface) -> None:
         t = self.progress
 
         glass = py.Surface(
@@ -116,7 +116,7 @@ class Button:
 
         screen.blit(self.label, label_rect)
 
-    def clicked(self, e):
+    def clicked(self, e: py.event.Event) -> bool:
         return (
             e.type == py.MOUSEBUTTONDOWN
             and e.button == 1

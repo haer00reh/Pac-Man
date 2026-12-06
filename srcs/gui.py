@@ -35,7 +35,7 @@ class GUI:
         self.quit: bool = False
 
         while self.running:
-            events: List[py.event.EventType] = py.event.get()
+            events: List[py.event.Event] = py.event.get()
             dt: float = min(clock.tick(60) / 1000.0, 0.05)
 
             for event in events:

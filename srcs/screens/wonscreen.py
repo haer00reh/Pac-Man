@@ -49,7 +49,7 @@ class WonScreen(Screen):
     def update(self, dt: float, surface: py.Surface) -> None:
         pass
 
-    def event_handler(self, events) -> None:
+    def event_handler(self, events: List[py.event.Event]) -> None:
         for e in events:
             if e.type == py.KEYDOWN:
                 if e.key == py.K_RETURN:
@@ -65,7 +65,7 @@ class WonScreen(Screen):
                                         if self.valid_name(e.unicode)
                                         else '')
 
-    def valid_name(self, s: str):
+    def valid_name(self, s: str) -> bool:
         if s in ' ':
             return True
         if not s.isalnum():

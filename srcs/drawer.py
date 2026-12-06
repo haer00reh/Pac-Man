@@ -1,6 +1,7 @@
 import pygame as py
 from srcs.game import Game, Direction
 from typing import Tuple, List
+from collections.abc import Sequence
 from srcs.objects import Ghost, PacGum
 from srcs.ghosts import Blinky, Inky, Clyde, Pinky
 
@@ -124,7 +125,9 @@ class Drawer:
         if cell & LEFT:
             self._draw_wall_rect(surface, x1, y1, x1, y2, color, thickness)
 
-    def get_pacgums_pos(self, ll: List[PacGum]) -> List[Tuple[int, int]]:
+    def get_pacgums_pos(
+        self, ll: Sequence[PacGum]
+    ) -> List[Tuple[int, int]]:
         return [(gum.x, gum.y) for gum in ll if gum.eaten is False]
 
     def draw_maze(
@@ -231,7 +234,7 @@ class Drawer:
         cx = offset_x + pac_x * cell_size + cell_size // 2
         cy = offset_y + pac_y * cell_size + cell_size // 2
         icon, rect = self.update_direction()
-        rect.center = (cx, cy)
+        rect.center = (int(cx), int(cy))
         surface.blit(icon, rect)
 
     def get_pacman_image(self, pacman: Tuple[py.Surface, py.Surface]
@@ -252,7 +255,7 @@ class Drawer:
     def get_ghosts_image(self) -> List[Tuple[Ghost, py.Surface]]:
         ghosts: List[Ghost] = self.game.state.ghosts
         res = []
-        img = None
+        img: py.Surface | None = None
         sx = 40
         sy = 40
         if 20 > self.game.size[0] > 15:
@@ -276,7 +279,8 @@ class Drawer:
                 img = py.transform.scale(self.pinky_img, (sx, sy))
             if gh.edible:
                 img = py.transform.scale(self.feared_img, (sx, sy))
-            res.append((gh, img))
+            if img is not None:
+                res.append((gh, img))
             img = None
         return res
 

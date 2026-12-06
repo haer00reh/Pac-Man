@@ -60,7 +60,7 @@ class Game(BaseModel):
     cheats: dict[Cheats, bool] = Field(default_factory=dict)
 
     @classmethod
-    def _getconfig(cls, file_path: str | None):
+    def _getconfig(cls, file_path: str | None) -> str:
         if file_path is None:
             raise ValueError("Config file not found")
         config = Config(file_path=file_path)

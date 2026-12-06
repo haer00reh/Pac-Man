@@ -112,7 +112,9 @@ class Ghost(BaseModel):
             if (x, y) == goal:
                 current = goal
                 while parents[current] != start:
-                    current = parents[current]
+                    parent = parents[current]
+                    assert parent is not None
+                    current = parent
                 return current
             for neighbor in open_neighbors(x, y, maze):
                 if neighbor in parents:

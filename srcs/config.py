@@ -49,8 +49,9 @@ class Config(BaseModel):
                 Config.check_values(item, f"{path}[{index}]")
 
     def parse(self, content: str) -> dict[str, Any]:
-        data = json.loads(content,
-                          object_pairs_hook=self.reject_duplicate_params)
+        data: dict[str, Any] = json.loads(
+            content, object_pairs_hook=self.reject_duplicate_params
+        )
         self.check_values(data)
         return data
 
@@ -98,15 +99,19 @@ class GameResults():
     _instance: 'GameResults | None' = None
 
     @classmethod
-    def _getinstance(cls):
+    def _getinstance(cls) -> 'GameResults':
+        if cls._instance is None:
+            raise RuntimeError("Game results have not been initialized")
         return cls._instance
 
-    def __new__(cls, *key, **args):
+    def __new__(cls, *args: Any, **kwargs: Any) -> 'GameResults':
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
 
-    def __init__(self, score: int, level: int, file: str = 'highscores.json'):
+    def __init__(
+        self, score: int, level: int, file: str = 'highscores.json'
+    ) -> None:
         self.score = score
         self.level = level
         self.file = file

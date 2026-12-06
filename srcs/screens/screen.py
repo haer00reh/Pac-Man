@@ -28,7 +28,9 @@ class Screens(Enum):
 py.init()
 
 
-def customFontSize(font: str = "assets/font/pixel.ttf", size: int = 30):
+def customFontSize(
+    font: str | None = "assets/font/pixel.ttf", size: int = 30
+) -> py.font.Font:
     return py.font.Font(font, size)
 
 
@@ -42,20 +44,22 @@ class Font(Enum):
     H4 = py.font.SysFont(None, 22)
     P = py.font.SysFont("arial", 16)
 
-    def __call__(self, *values, **key):
-        return customFontSize(*values, **key)
+    def __call__(
+        self, font: str | None = "assets/font/pixel.ttf", size: int = 30
+    ) -> py.font.Font:
+        return customFontSize(font, size)
 
 
 class Screen(ABC):
 
     @abstractmethod
-    def draw(self, surface: py.Surface):
+    def draw(self, surface: py.Surface) -> None:
         pass
 
     @abstractmethod
-    def update(self, dt: float, surface: py.Surface):
+    def update(self, dt: float, surface: py.Surface) -> None:
         pass
 
     @abstractmethod
-    def event_handler(self, events: List[py.event.EventType]):
+    def event_handler(self, events: List[py.event.Event]) -> None:
         pass

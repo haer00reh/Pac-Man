@@ -46,7 +46,7 @@ class LeaderboardScreen(Screen):
         data.sort(key=lambda e: e.get('score'), reverse=True)
         self.leaderboard = data
 
-    def draw(self, screen):
+    def draw(self, screen: py.Surface) -> None:
         py.display.set_caption(self.caption_text)
         screen.blit(self.bg, (0, 0))
         if not self.file_not_found:
@@ -62,7 +62,9 @@ class LeaderboardScreen(Screen):
             )
         screen.blit(self.message_event, self.message_rect)
 
-    def format_record(self, ele: Dict[str, str | int], i: int):
+    def format_record(
+        self, ele: Dict[str, str | int], i: int
+    ) -> tuple[py.Surface, py.Rect]:
         text = Font.CUSTOM(size=20).render(
             f"{i + 1}.{str(ele.get('name', None))} - {ele.get('score')} pts",
             False,
@@ -73,10 +75,10 @@ class LeaderboardScreen(Screen):
                             ((self.height // 2) - 100) + i * 50)
         return text, text_rect
 
-    def update(self, dt: float, surface: py.Surface):
+    def update(self, dt: float, surface: py.Surface) -> None:
         pass
 
-    def event_handler(self, events):
+    def event_handler(self, events: List[py.event.Event]) -> None:
         for e in events:
             if e.type == py.KEYDOWN:
                 if e.key == py.K_RETURN:
