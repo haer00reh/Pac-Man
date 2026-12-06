@@ -137,7 +137,6 @@ class Ghost(BaseModel):
             self.prev_x = self.x
             self.prev_y = self.y
             farthest = max(options, key=lambda pos:
-                (pos[0] - self.pacman.x) ** 2 +
-                (pos[1] - self.pacman.y) ** 2
-            )
+                           (pos[0] - self.pacman.x) ** 2 +
+                           (pos[1] - self.pacman.y) ** 2)
             self.x, self.y = farthest

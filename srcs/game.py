@@ -21,6 +21,7 @@ DIRECTIONS: dict[str, tuple[int, int, int, int]] = {
 }
 RED = "\033[91m"
 
+
 class Cheats(Enum):
     INVINCIBLE = "invincible"
     FREEZE_GHOSTS = "freeze_ghosts"
@@ -86,11 +87,13 @@ class Game(BaseModel):
             dat = levels[level_index]
             self.size = (dat["width"], dat["height"])
         except (KeyError, TypeError):
-            print(f"{RED}Invalid level definition: {level_index}", file=sys.stderr)
+            print(f"{RED}Invalid level definition: {level_index}",
+                  file=sys.stderr)
             sys.exit(1)
 
         if self.size[0] >= 27 or self.size[1] >= 27:
-            print(f"{RED}Invalid width or height for lvl {level_index}, 27 max",
+            print(f"{RED}Invalid width or height", end="")
+            print(f"for lvl {level_index}, 27 max",
                   file=sys.stderr)
             sys.exit(1)
 
@@ -158,7 +161,8 @@ class Game(BaseModel):
         for ghost_cls, (cx, cy) in zip((Blinky, Clyde, Inky, Pinky), corners):
             self.state.ghosts.append(ghost_cls(
                 x=cx, start_x=cx, y=cy, start_y=cy, state="alive",
-                score=self.config.point_per_ghost, pacman=self.state.pacman, visual_x=cx, visual_y=cy
+                score=self.config.point_per_ghost,
+                pacman=self.state.pacman, visual_x=cx, visual_y=cy
             ))
             self.state.super_pacgums.append(SuperPacGum(
                 x=cx, y=cy, eaten=False, score=self.config.point_per_sgum,
@@ -315,7 +319,6 @@ class Game(BaseModel):
     def check_level_completion(self) -> bool:
         return (all(g.eaten for g in self.state.pacgums)
                 and all(g.eaten for g in self.state.super_pacgums))
-
 
     def previous_level(self) -> None:
         if self.level_index > 0:

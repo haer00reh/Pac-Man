@@ -5,7 +5,6 @@ from srcs.game import Game, Cheats
 import sys
 from srcs.game import Direction
 from srcs.config import GameResults
-from enum import Enum
 
 
 class GameScreen(Screen):
@@ -84,6 +83,7 @@ class GameScreen(Screen):
                 self.game.level_index + 1,
                 self.game.config.highscore_file
                 )
+
     def toggle_cheat(self, cheat: Cheats) -> None:
         self.game.cheats[cheat] = not self.game.cheats[cheat]
 

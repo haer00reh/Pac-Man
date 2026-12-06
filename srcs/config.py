@@ -8,6 +8,7 @@ from srcs.objects import Ghost, PacGum, Pacman, SuperPacGum
 
 RED = "\033[91m"
 
+
 class Config(BaseModel):
 
     file_path: str = ""
@@ -19,7 +20,10 @@ class Config(BaseModel):
     point_per_sgum: int = 5
     point_per_ghost: int = 10
     highscore_file: str = 'highscores.json'
-    default_values: list[str] = ["level_max_time", "seed", "lives", "points_per_pacgum", "points_per_super_pacgum", "points_per_ghost", "cheats"]
+    default_values: list[str] = ["level_max_time", "seed", "lives",
+                                 "points_per_pacgum",
+                                 "points_per_super_pacgum",
+                                 "points_per_ghost", "cheats"]
 
     @staticmethod
     def reject_duplicate_params(
@@ -66,8 +70,10 @@ class Config(BaseModel):
             sys.exit(1)
         for key in self.default_values:
             if key not in self.data:
-                print(f"{RED}Warning: Missing '{key}' in config, using default value.", file=sys.stderr)
-    
+                print(f"{RED}Warning: Missing '{key}' ", end="",
+                      file=sys.stderr)
+                print(f"{RED}in config, using default value.", file=sys.stderr)
+
         self.time_limit = self.data.get("level_max_time", 90)
         self.seed = self.data.get("seed", 42)
         self.lives = self.data.get("lives", 3)

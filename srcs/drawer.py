@@ -29,7 +29,8 @@ class Drawer:
         self.inky_img = py.image.load("assets/inky.png")
         self.clyde_img = py.image.load("assets/clyde.png")
         self.pacman_open_mouth = py.image.load('assets/pacman_open_mouth.png')
-        self.pacman_close_mouth = py.image.load('assets/pacman_closed_mouth.png')
+        self.pacman_close_mouth = py.image.load(
+            'assets/pacman_closed_mouth.png')
         self.feared_img = py.image.load("assets/feared_ghost.png")
         self.togle: int = 1
         self.timer: float = 0
