@@ -5,7 +5,6 @@ from srcs.game import Game, Cheats
 import sys
 from srcs.game import Direction
 from srcs.config import GameResults
-from enum import Enum
 
 
 class GameScreen(Screen):
@@ -24,28 +23,28 @@ class GameScreen(Screen):
         self.timer: float = 0
 
     def get_score(self) -> py.Surface:
-        return (Font.H2.value.render(
+        return (Font.CUSTOM(size=15).render(
             f"SCORE :  {self.game.state.score}",
             True,
             'yellow'
         ))
 
     def get_timer(self) -> py.Surface:
-        return (Font.H2.value.render(
+        return (Font.CUSTOM(size=15).render(
             f"TIMER :  {int(self.game.time_left)}",
             True,
             'yellow'
         ))
 
     def get_level(self) -> py.Surface:
-        return (Font.H2.value.render(
+        return (Font.CUSTOM(size=15).render(
             f"LEVEL  :  {self.game.level_index + 1}",
             True,
             'yellow'
         ))
 
     def get_lives(self) -> py.Surface:
-        return (Font.H2.value.render(
+        return (Font.CUSTOM(size=15).render(
             f"LIVES  :  {self.game.state.lives}",
             True,
             'yellow'
@@ -84,6 +83,7 @@ class GameScreen(Screen):
                 self.game.level_index + 1,
                 self.game.config.highscore_file
                 )
+
     def toggle_cheat(self, cheat: Cheats) -> None:
         self.game.cheats[cheat] = not self.game.cheats[cheat]
 

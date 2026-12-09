@@ -1,4 +1,3 @@
-
 from srcs.screens.screen import Screen, Screens
 import pygame as py
 from srcs.button import Button

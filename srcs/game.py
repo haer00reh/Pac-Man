@@ -158,7 +158,8 @@ class Game(BaseModel):
         for ghost_cls, (cx, cy) in zip((Blinky, Clyde, Inky, Pinky), corners):
             self.state.ghosts.append(ghost_cls(
                 x=cx, start_x=cx, y=cy, start_y=cy, state="alive",
-                score=self.config.point_per_ghost, pacman=self.state.pacman, visual_x=cx, visual_y=cy
+                score=self.config.point_per_ghost, pacman=self.state.pacman,
+                visual_x=cx, visual_y=cy
             ))
             self.state.super_pacgums.append(SuperPacGum(
                 x=cx, y=cy, eaten=False, score=self.config.point_per_sgum,
@@ -314,7 +315,6 @@ class Game(BaseModel):
     def check_level_completion(self) -> bool:
         return (all(g.eaten for g in self.state.pacgums)
                 and all(g.eaten for g in self.state.super_pacgums))
-
 
     def previous_level(self) -> None:
         if self.level_index > 0:

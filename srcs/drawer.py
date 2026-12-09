@@ -29,7 +29,8 @@ class Drawer:
         self.inky_img = py.image.load("assets/inky.png")
         self.clyde_img = py.image.load("assets/clyde.png")
         self.pacman_open_mouth = py.image.load('assets/pacman_open_mouth.png')
-        self.pacman_close_mouth = py.image.load('assets/pacman_closed_mouth.png')
+        self.pacman_close_mouth = py.image.load(
+            'assets/pacman_closed_mouth.png')
         self.feared_img = py.image.load("assets/feared_ghost.png")
         self.togle: int = 1
         self.timer: float = 0
@@ -291,9 +292,9 @@ class Drawer:
             angle = 180
         self.pacman = self.get_pacman_image(
             (self.pacman_open_mouth, self.pacman_close_mouth))
-        # if angle == 180:
-        #     rotated_img = py.transform.filp(self.pacman, True, False)
-        # else:
-        rotated_img = py.transform.rotate(self.pacman, angle=angle)
+        if angle == 180:
+            rotated_img = py.transform.flip(self.pacman, True, False)
+        else:
+            rotated_img = py.transform.rotate(self.pacman, angle=angle)
         new_rect = rotated_img.get_rect()
         return rotated_img, new_rect

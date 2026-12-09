@@ -21,7 +21,7 @@ class LeaderboardScreen(Screen):
         self.leaderboard: List[Dict[str, str | int]] = []
         self.file_not_found: bool = True
         self.message_event = Font.CUSTOM(size=15).render(
-            f"Press {"enter".upper()} To Start",
+            f"Press {"space".upper()} to return to the menu",
             True,
             "yellow"
         )
@@ -79,5 +79,5 @@ class LeaderboardScreen(Screen):
     def event_handler(self, events):
         for e in events:
             if e.type == py.KEYDOWN:
-                if e.key == py.K_RETURN:
-                    self.next_screen = Screens.GAMESCREEN
+                if e.key == py.K_SPACE:
+                    self.next_screen = Screens.MENUSCREEN

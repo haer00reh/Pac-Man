@@ -33,7 +33,7 @@ class Button:
         self.progress = 0.0
         self.is_hovered = False
 
-        self.font = Font.H1.value
+        self.font = Font.CUSTOM(size=20)
         self.label = self.font.render(
             self.text, True, self.current_text
         )
