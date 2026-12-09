@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from enum import Enum
 import pygame as py
-from typing import List
+from typing import List, Any
 
 
 class Colors(Enum):
@@ -28,7 +28,8 @@ class Screens(Enum):
 py.init()
 
 
-def customFontSize(font: str = "assets/font/pixel.ttf", size: int = 30):
+def customFontSize(font: str = "assets/font/pixel.ttf", size: int = 30
+                   ) -> py.Surface:
     return py.font.Font(font, size)
 
 
@@ -42,20 +43,20 @@ class Font(Enum):
     H4 = py.font.SysFont(None, 22)
     P = py.font.SysFont("arial", 16)
 
-    def __call__(self, *values, **key):
+    def __call__(self, *values, **key) -> py.Surface:
         return customFontSize(*values, **key)
 
 
 class Screen(ABC):
 
     @abstractmethod
-    def draw(self, surface: py.Surface):
+    def draw(self, surface: py.Surface) -> Any:
         pass
 
     @abstractmethod
-    def update(self, dt: float, surface: py.Surface):
+    def update(self, dt: float, surface: py.Surface) -> Any:
         pass
 
     @abstractmethod
-    def event_handler(self, events: List[py.event.EventType]):
+    def event_handler(self, events: List[py.event.EventType]) -> Any:
         pass

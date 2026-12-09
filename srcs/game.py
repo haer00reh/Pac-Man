@@ -1,6 +1,6 @@
 import random
 import sys
-
+from typing import List, Tuple, Any
 from pydantic import BaseModel, ConfigDict, Field
 from srcs.config import GameState, Config
 from mazegenerator import MazeGenerator
@@ -59,7 +59,7 @@ class Game(BaseModel):
     cheats: dict[Cheats, bool] = Field(default_factory=dict)
 
     @classmethod
-    def _getconfig(cls, file_path: str | None):
+    def _getconfig(cls, file_path: str | None) -> str:
         if file_path is None:
             raise ValueError("Config file not found")
         config = Config(file_path=file_path)
@@ -78,12 +78,12 @@ class Game(BaseModel):
         self.status = "running"
 
     def load_level(self, level_index: int) -> None:
-        levels = self.config.data.get("level")
+        levels: Any = self.config.data.get("level")
         if not isinstance(levels, list) or not 0 <= level_index < len(levels):
             print(f"Level not found: {level_index}", file=sys.stderr)
             sys.exit(1)
         try:
-            dat = levels[level_index]
+            dat: Any = levels[level_index]
             self.size = (dat["width"], dat["height"])
         except (KeyError, TypeError):
             print(f"Invalid level definition: {level_index}", file=sys.stderr)
@@ -114,10 +114,10 @@ class Game(BaseModel):
         ]
         self.valid_set = set(self.valid_positions)
 
-    def closest_euclidean_valid(self) -> tuple[int, int]:
-        width = len(self.maze[0])
-        height = len(self.maze)
-        center = (width // 2, height // 2)
+    def closest_euclidean_valid(self) -> Tuple[int, int]:
+        width: int = len(self.maze[0])
+        height: int = len(self.maze)
+        center: Tuple[int, int] = (width // 2, height // 2)
         return min(
             self.valid_positions,
             key=lambda pos: ((pos[0] - center[0]) ** 2 + (pos[1] - center[1])
@@ -135,19 +135,19 @@ class Game(BaseModel):
         self.pacman_acc = 0.0
         self.ghost_acc = 0.0
 
-        width = len(self.maze[0])
-        height = len(self.maze)
-        center = (width // 2, height // 2)
-        corners = [
+        width: int = len(self.maze[0])
+        height: int = len(self.maze)
+        center: Tuple[int, int] = (width // 2, height // 2)
+        corners: List[Tuple[int, int]] = [
             (0, 0),
             (width - 1, 0),
             (0, height - 1),
             (width - 1, height - 1),
         ]
         if center in self.valid_set:
-            spawn = center
+            spawn: Tuple[int, int] = center
         else:
-            spawn = self.closest_euclidean_valid()
+            spawn: Tuple[int, int] = self.closest_euclidean_valid()
         self.pacman_spawn = spawn
         self.state.pacman = Pacman(x=spawn[0], y=spawn[1], state="alive")
 

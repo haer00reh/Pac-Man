@@ -1,6 +1,8 @@
 from srcs.screens.screen import Screen, Screens, Font
 from srcs.drawer import Drawer
 import pygame as py
+from pygame.event import EventType
+from typing import List
 from srcs.game import Game, Cheats
 import sys
 from srcs.game import Direction
@@ -53,10 +55,10 @@ class GameScreen(Screen):
     def draw(self, screen: py.Surface) -> None:
         screen.fill((0, 0, 0))
         self.drawer.draw_maze(screen)
-        score = self.get_score()
-        timer = self.get_timer()
-        level = self.get_level()
-        lives = self.get_lives()
+        score: int = self.get_score()
+        timer: int = self.get_timer()
+        level: int = self.get_level()
+        lives: int = self.get_lives()
         screen.blit(timer, (50, self.h // 4))
         screen.blit(score, (50, (self.h // 4) + 100))
         screen.blit(level, (50, (self.h // 4) + 200))
@@ -87,7 +89,7 @@ class GameScreen(Screen):
     def toggle_cheat(self, cheat: Cheats) -> None:
         self.game.cheats[cheat] = not self.game.cheats[cheat]
 
-    def event_handler(self, events) -> None:
+    def event_handler(self, events: List[EventType]) -> None:
         for e in events:
             if e.type == py.KEYDOWN:
                 if e.key == py.K_LEFT:

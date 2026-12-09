@@ -1,5 +1,7 @@
 from srcs.screens.screen import Screen, Screens
 import pygame as py
+from pygame.event import EventType
+from typing import List
 from srcs.button import Button
 
 
@@ -44,7 +46,7 @@ class MenuScreen(Screen):
     def update(self, dt: float, surface: py.Surface) -> None:
         pass
 
-    def event_handler(self, events) -> None:
+    def event_handler(self, events: List[EventType]) -> None:
         for event in events:
             if self.exit_btn.clicked(event):
                 self.quit = True

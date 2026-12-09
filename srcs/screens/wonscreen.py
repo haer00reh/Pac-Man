@@ -1,6 +1,7 @@
 from srcs.screens.screen import Screen, Screens, Font
 from srcs.config import GameResults
 import pygame as py
+from pygame.event import EventType
 from pathlib import Path
 import json
 from json import JSONDecodeError
@@ -20,8 +21,8 @@ class WonScreen(Screen):
         game_over_img = py.image.load("assets/won_bg.jpeg").convert()
         self.background: py.Surface = py.transform.scale(
             game_over_img, (self.width, self.height))
-        box_width = 610
-        box_height = 80
+        box_width: int = 610
+        box_height: int = 80
         self.text_box_rect: py.Rect = py.Rect(
             (self.width // 2) - (box_width // 2),
             (self.height // 2) - (box_height // 2) - 90,
@@ -49,7 +50,7 @@ class WonScreen(Screen):
     def update(self, dt: float, surface: py.Surface) -> None:
         pass
 
-    def event_handler(self, events) -> None:
+    def event_handler(self, events: List[EventType]) -> None:
         for e in events:
             if e.type == py.KEYDOWN:
                 if e.key == py.K_RETURN:
@@ -65,7 +66,7 @@ class WonScreen(Screen):
                                         if self.valid_name(e.unicode)
                                         else '')
 
-    def valid_name(self, s: str):
+    def valid_name(self, s: str) -> bool:
         if s in ' ':
             return True
         if not s.isalnum():
@@ -108,7 +109,7 @@ class WonScreen(Screen):
     def write(self, f: Path) -> None:
         try:
             with open(f.__str__(), 'w', encoding='utf-8') as fd:
-                data = []
+                data: List[Dict[str, str | int]] = []
                 data.append({
                     "name": self.input_text,
                     "score": self.results.score,

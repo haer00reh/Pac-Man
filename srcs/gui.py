@@ -13,6 +13,8 @@ class GUI:
         py.init()
 
         displays: List[Tuple[int, int]] = py.display.get_desktop_sizes()
+        screen_width: int
+        screen_height: int
         screen_width, screen_height = displays[0]
         width: int = 1000 if screen_width <= 1600 else 1300
         height: int = 750 if screen_height <= 900 else 900

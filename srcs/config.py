@@ -43,8 +43,8 @@ class Config(BaseModel):
                 Config.check_values(item, f"{path}[{index}]")
 
     def parse(self, content: str) -> dict[str, Any]:
-        data = json.loads(content,
-                          object_pairs_hook=self.reject_duplicate_params)
+        data: Any = json.loads(content,
+                               object_pairs_hook=self.reject_duplicate_params)
         self.check_values(data)
         return data
 
@@ -86,7 +86,7 @@ class GameResults():
     _instance: 'GameResults | None' = None
 
     @classmethod
-    def _getinstance(cls):
+    def _getinstance(cls) -> 'GameResults | None':
         return cls._instance
 
     def __new__(cls, *key, **args):

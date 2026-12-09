@@ -1,5 +1,6 @@
 from typing import Tuple
 import pygame as py
+from pygame.event import EventType
 from srcs.screens.screen import Font
 
 
@@ -11,34 +12,34 @@ class Button:
         w: int = 300,
         h: int = 70
     ):
-        self.text = text
-        self.w = w
-        self.h = h
+        self.text: str = text
+        self.w: int = w
+        self.h: int = h
 
-        self.rect = py.Rect(0, 0, w, h)
+        self.rect: py.Rect = py.Rect(0, 0, w, h)
         self.rect.center = coordinate
 
-        self.border_color = py.Color("#52649B")
-        self.hover_border = py.Color("#38DDF8")
+        self.border_color: py.Color = py.Color("#52649B")
+        self.hover_border: py.Color = py.Color("#38DDF8")
 
-        self.text_color = py.Color("#C8CAD1")
-        self.hover_text = py.Color("#FADB2E")
+        self.text_color: py.Color = py.Color("#C8CAD1")
+        self.hover_text: py.Color = py.Color("#FADB2E")
 
-        self.fill_color = (15, 30, 85, 35)
-        self.hover_fill = (20, 100, 180, 100)
+        self.fill_color: Tuple[int, int, int, int] = (15, 30, 85, 35)
+        self.hover_fill: Tuple[int, int, int, int] = (20, 100, 180, 100)
 
-        self.current_color = self.border_color
-        self.current_text = self.text_color
+        self.current_color: py.Color = self.border_color
+        self.current_text: py.Color = self.text_color
 
-        self.progress = 0.0
-        self.is_hovered = False
+        self.progress: float = 0.0
+        self.is_hovered: bool = False
 
-        self.font = Font.CUSTOM(size=20)
-        self.label = self.font.render(
+        self.font: py.Surface = Font.CUSTOM(size=20)
+        self.label: py.Surface = self.font.render(
             self.text, True, self.current_text
         )
 
-    def hover(self, mouse_pos):
+    def hover(self, mouse_pos: Tuple[int, int]) -> bool:
         if not (self.rect.collidepoint(mouse_pos) or self.is_hovered):
             return self.is_hovered
         self.is_hovered = self.rect.collidepoint(mouse_pos)
@@ -48,10 +49,10 @@ class Button:
             self.update(1)
         return self.is_hovered
 
-    def update(self, dt):
-        target = 1.0 if self.is_hovered else 0.0
+    def update(self, dt: float) -> None:
+        target: float = 1.0 if self.is_hovered else 0.0
 
-        factor = 1 - pow(0.001, dt)
+        factor: float = 1 - pow(0.001, dt)
 
         self.progress += (
             target - self.progress
@@ -71,15 +72,15 @@ class Button:
 
         )
 
-    def draw(self, screen):
-        t = self.progress
+    def draw(self, screen: py.Surface) -> None:
+        t: float = self.progress
 
-        glass = py.Surface(
+        glass: py.Surface = py.Surface(
             self.rect.size,
             py.SRCALPHA
         )
 
-        fill = tuple(
+        fill: Tuple[int, int, int, int] = tuple(
             int(a + (b - a) * t)
             for a, b in zip(self.fill_color, self.hover_fill)
         )
@@ -101,11 +102,11 @@ class Button:
             border_radius=12
         )
 
-        label_rect = self.label.get_rect(
+        label_rect: py.Rect = self.label.get_rect(
             center=self.rect.center
         )
 
-        shadow = self.font.render(
+        shadow: py.Surface = self.font.render(
             self.text, True, (0, 0, 25)
         )
 
@@ -116,7 +117,7 @@ class Button:
 
         screen.blit(self.label, label_rect)
 
-    def clicked(self, e):
+    def clicked(self, e: EventType) -> bool:
         return (
             e.type == py.MOUSEBUTTONDOWN
             and e.button == 1
