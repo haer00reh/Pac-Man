@@ -47,11 +47,7 @@ class PacGum(BaseModel):
 
 
 class SuperPacGum(PacGum):
-    x: int
-    y: int
-    score: int = 0
-    eaten: bool
-
+    pass
 
 class Ghost(BaseModel):
     x: int

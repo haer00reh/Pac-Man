@@ -85,7 +85,8 @@ class GameScreen(Screen):
                 )
 
     def toggle_cheat(self, cheat: Cheats) -> None:
-        self.game.cheats[cheat] = not self.game.cheats[cheat]
+        if self.game.cheats_enabled:
+            self.game.cheats[cheat] = not self.game.cheats[cheat]
 
     def event_handler(self, events: list[py.event.Event]) -> None:
         for e in events:

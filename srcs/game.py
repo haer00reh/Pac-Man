@@ -7,13 +7,14 @@ from mazegenerator import MazeGenerator
 from srcs.objects import Ghost, PacGum, Pacman, SuperPacGum
 from srcs.ghosts import Blinky, Clyde, Inky, Pinky
 from enum import Enum
+from typing import List, Tuple, Dict
 
 FULL_WALL = 15
-PACMAN_STEP = 0.3
+PACMAN_STEP = 0.2
 GHOST_STEP = 0.6
 FRIGHTENED_TIME = 8.0
 
-DIRECTIONS: dict[str, tuple[int, int, int, int]] = {
+DIRECTIONS: Dict[str, Tuple[int, int, int, int]] = {
     "north": (0, -1, 1, 4),
     "east": (1, 0, 2, 8),
     "south": (0, 1, 4, 1),
@@ -42,9 +43,9 @@ class Game(BaseModel):
 
     state: GameState = Field(default_factory=GameState)
     config: Config = Field(default_factory=Config)
-    valid_positions: list[tuple[int, int]] = Field(default_factory=list)
-    valid_set: set[tuple[int, int]] = Field(default_factory=set)
-    maze: list[list[int]] = Field(default_factory=list)
+    valid_positions: List[Tuple[int, int]] = Field(default_factory=list)
+    valid_set: set[Tuple[int, int]] = Field(default_factory=set)
+    maze: List[List[int]] = Field(default_factory=list)
     rng: random.Random = Field(default_factory=random.Random)
 
     level_index: int = 0
@@ -58,6 +59,7 @@ class Game(BaseModel):
     size: tuple[int, int] = (0, 0)
     level_completed: bool = False
     cheats: dict[Cheats, bool] = Field(default_factory=dict)
+    cheats_enabled: bool = False
 
     @classmethod
     def _getconfig(cls, file_path: str | None) -> str:
@@ -72,6 +74,7 @@ class Game(BaseModel):
             raise ValueError("Config file not found")
         self.config.file_path = file_path
         self.config.extract()
+        self.cheats_enabled = self.config.data.get("cheats", False)
 
         random.seed(self.config.seed)
         self.cheats = {cheat: False for cheat in Cheats}
