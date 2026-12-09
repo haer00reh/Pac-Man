@@ -20,11 +20,11 @@ class WonScreen(Screen):
         game_over_img = py.image.load("assets/won_bg.jpeg").convert()
         self.background: py.Surface = py.transform.scale(
             game_over_img, (self.width, self.height))
-        box_width = 500
-        box_height = 60
+        box_width = 610
+        box_height = 80
         self.text_box_rect: py.Rect = py.Rect(
             (self.width // 2) - (box_width // 2),
-            (self.height // 2) - (box_height // 2) - 100,
+            (self.height // 2) - (box_height // 2) - 90,
             box_width, box_height
         )
         self.box_color: py.Color = py.Color("#373A3DFF")
@@ -38,7 +38,7 @@ class WonScreen(Screen):
         py.draw.rect(
             screen, self.box_color, self.text_box_rect, border_radius=6)
 
-        text_surface: py.Surface = Font.CUSTOM(None, size=60).render(
+        text_surface: py.Surface = Font.CUSTOM(size=60).render(
             self.input_text, True, 'white')
         text_rect: py.Rect = text_surface.get_rect()
         text_rect.center = self.text_box_rect.center

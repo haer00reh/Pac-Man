@@ -296,9 +296,9 @@ class Drawer:
             angle = 180
         self.pacman = self.get_pacman_image(
             (self.pacman_open_mouth, self.pacman_close_mouth))
-        # if angle == 180:
-        #     rotated_img = py.transform.filp(self.pacman, True, False)
-        # else:
-        rotated_img = py.transform.rotate(self.pacman, angle=angle)
+        if angle == 180:
+            rotated_img = py.transform.flip(self.pacman, True, False)
+        else:
+            rotated_img = py.transform.rotate(self.pacman, angle=angle)
         new_rect = rotated_img.get_rect()
         return rotated_img, new_rect

@@ -23,28 +23,28 @@ class GameScreen(Screen):
         self.timer: float = 0
 
     def get_score(self) -> py.Surface:
-        return (Font.H2.value.render(
+        return (Font.CUSTOM(size=15).render(
             f"SCORE :  {self.game.state.score}",
             True,
             'yellow'
         ))
 
     def get_timer(self) -> py.Surface:
-        return (Font.H2.value.render(
+        return (Font.CUSTOM(size=15).render(
             f"TIMER :  {int(self.game.time_left)}",
             True,
             'yellow'
         ))
 
     def get_level(self) -> py.Surface:
-        return (Font.H2.value.render(
+        return (Font.CUSTOM(size=15).render(
             f"LEVEL  :  {self.game.level_index + 1}",
             True,
             'yellow'
         ))
 
     def get_lives(self) -> py.Surface:
-        return (Font.H2.value.render(
+        return (Font.CUSTOM(size=15).render(
             f"LIVES  :  {self.game.state.lives}",
             True,
             'yellow'
