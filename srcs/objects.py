@@ -29,6 +29,8 @@ def open_neighbors(x: int, y: int, maze: list[list[int]]
 
 
 class Pacman(BaseModel):
+    """Represent Pac-Man's grid, visual, direction, and state data."""
+
     x: int
     y: int
     prev_x: int = 0
@@ -40,6 +42,8 @@ class Pacman(BaseModel):
 
 
 class PacGum(BaseModel):
+    """Represent a standard collectible Pac-Gum."""
+
     x: int
     y: int
     score: int = 0
@@ -47,10 +51,14 @@ class PacGum(BaseModel):
 
 
 class SuperPacGum(PacGum):
+    """Represent a large collectible that frightens ghosts."""
+
     pass
 
 
 class Ghost(BaseModel):
+    """Represent shared ghost state and movement behavior."""
+
     x: int
     y: int
     prev_x: int = 0
@@ -65,6 +73,7 @@ class Ghost(BaseModel):
     score: int = 0
 
     def respawn(self) -> None:
+        """Reset this ghost to its starting position and alive state."""
         self.x = self.start_x
         self.y = self.start_y
         self.visual_x = float(self.start_x)
@@ -73,6 +82,7 @@ class Ghost(BaseModel):
         self.edible = False
 
     def get_ahead_position(self, distance: int) -> tuple[int, int]:
+        """Return Pac-Man's position projected ahead by a tile distance."""
         dx, dy = self.pacman.direction
         return (self.pacman.x + dx * distance, self.pacman.y + dy * distance)
 
@@ -122,6 +132,7 @@ class Ghost(BaseModel):
 
     def chase(self, maze: list[list[int]], blinky: "Ghost | None" = None
               ) -> None:
+        """Move one tile toward this ghost's computed target."""
         target = self.snap_to_valid(self.get_target(blinky), maze)
         step = self.move((self.x, self.y), target, maze)
         if step is not None:

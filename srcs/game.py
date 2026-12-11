@@ -24,6 +24,8 @@ RED = "\033[91m"
 
 
 class Cheats(Enum):
+    """Debug options that can alter normal game behavior."""
+
     INVINCIBLE = "invincible"
     FREEZE_GHOSTS = "freeze_ghosts"
     SKIP_LEVEL = "skip_level"
@@ -31,6 +33,8 @@ class Cheats(Enum):
 
 
 class Direction(Enum):
+    """Grid movement directions and their maze-wall bit values."""
+
     NORTH = (0, -1, 1, 4)
     EAST = (1, 0, 2, 8)
     SOUTH = (0, 1, 4, 1)
@@ -39,6 +43,8 @@ class Direction(Enum):
 
 
 class Game(BaseModel):
+    """Manage configuration, levels, entities, rules, and game state."""
+
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     state: GameState = Field(default_factory=GameState)
@@ -63,6 +69,7 @@ class Game(BaseModel):
 
     @classmethod
     def _getconfig(cls, file_path: str | None) -> str:
+        """Load a configuration file and return its high-score path."""
         if file_path is None:
             raise ValueError("Config file not found")
         config = Config(file_path=file_path)
@@ -70,6 +77,7 @@ class Game(BaseModel):
         return config.highscore_file
 
     def setup(self, file_path: str | None) -> None:
+        """Load the configuration and initialize the first level."""
         if file_path is None:
             raise ValueError("Config file not found")
         self.config.file_path = file_path
@@ -82,6 +90,7 @@ class Game(BaseModel):
         self.status = "running"
 
     def load_level(self, level_index: int) -> None:
+        """Generate and initialize the requested level."""
         levels = self.config.data.get("level")
         if not isinstance(levels, list) or not 0 <= level_index < len(levels):
             print(f"{RED}Level not found: {level_index}", file=sys.stderr)
@@ -112,6 +121,7 @@ class Game(BaseModel):
         self.init_positions()
 
     def collect_valid_positions(self) -> None:
+        """Collect every maze tile that is not a full wall."""
         self.valid_positions = [
             (x, y)
             for y, row in enumerate(self.maze)
@@ -121,6 +131,7 @@ class Game(BaseModel):
         self.valid_set = set(self.valid_positions)
 
     def closest_euclidean_valid(self) -> tuple[int, int]:
+        """Return the valid tile nearest to the center of the maze."""
         width = len(self.maze[0])
         height = len(self.maze)
         center = (width // 2, height // 2)
@@ -131,6 +142,7 @@ class Game(BaseModel):
         )
 
     def init_positions(self) -> None:
+        """Create the current level's Pac-Man, ghosts, and collectibles."""
         if not self.valid_positions:
             print("Maze has no valid positions", file=sys.stderr)
             sys.exit(1)
@@ -187,6 +199,7 @@ class Game(BaseModel):
             self.next_direction = direction
 
     def can_move(self, x: int, y: int, direction: Direction) -> bool:
+        """Return whether a grid position permits movement in a direction."""
         if direction not in Direction:
             return False
         if direction.value is None:
@@ -203,6 +216,7 @@ class Game(BaseModel):
         return True
 
     def update_pacman(self) -> None:
+        """Apply the buffered direction and move Pac-Man one tile."""
         pacman = self.state.pacman
         if pacman is None:
             return
@@ -218,6 +232,7 @@ class Game(BaseModel):
                 return
 
     def update_visuals(self) -> None:
+        """Interpolate Pac-Man's display position between grid positions."""
         t = self.pacman_acc / PACMAN_STEP
         if self.state.pacman is None:
             return
@@ -227,6 +242,7 @@ class Game(BaseModel):
             self.state.pacman.y - self.state.pacman.prev_y) * t)
 
     def update_ghost_visuals(self) -> None:
+        """Interpolate every ghost's display position between grid positions."""
         for ghost in self.state.ghosts:
             if ghost.visual_x is None or ghost.visual_y is None:
                 continue
@@ -235,6 +251,7 @@ class Game(BaseModel):
             ghost.visual_y = ghost.prev_y + (ghost.y - ghost.prev_y) * t
 
     def update_ghosts(self) -> None:
+        """Update each ghost by chasing or fleeing according to its state."""
         blinky = next((g for g in self.state.ghosts if isinstance(g, Blinky)),
                       None)
         for ghost in self.state.ghosts:
@@ -244,10 +261,12 @@ class Game(BaseModel):
                 ghost.chase(self.maze, blinky)
 
     def eat_ghost(self, ghost: Ghost) -> None:
+        """Award a ghost's score and respawn it at its start position."""
         self.state.score += ghost.score
         ghost.respawn()
 
     def reset_positions(self) -> None:
+        """Restore Pac-Man and ghosts after Pac-Man loses a life."""
         pacman = self.state.pacman
         if pacman is not None:
             pacman.x, pacman.y = self.pacman_spawn
@@ -260,6 +279,7 @@ class Game(BaseModel):
             ghost.respawn()
 
     def lose_life(self) -> None:
+        """Remove one life or enter the game-over state at zero lives."""
         self.state.lives -= 1
         if self.state.lives <= 0:
             self.status = "game_over"
@@ -267,6 +287,7 @@ class Game(BaseModel):
             self.reset_positions()
 
     def check_ghost_collisions(self) -> None:
+        """Resolve collisions between Pac-Man and every ghost."""
         pacman = self.state.pacman
         if not pacman:
             return
@@ -281,12 +302,14 @@ class Game(BaseModel):
                 return
 
     def frighten_ghosts(self) -> None:
+        """Make ghosts edible and start the frightened timer."""
         self.state.frightened_timer = FRIGHTENED_TIME
         for ghost in self.state.ghosts:
             ghost.edible = True
             ghost.state = "vulnerable"
 
     def check_gums_collisions(self) -> None:
+        """Collect Pac-Gums and Super Pac-Gums at Pac-Man's position."""
         pacman = self.state.pacman
         if not pacman:
             return
@@ -306,6 +329,7 @@ class Game(BaseModel):
                                     if not g.eaten]
 
     def update_frightened(self, delta_time: float) -> None:
+        """Reduce the frightened timer and restore ghost states at expiry."""
         if self.state.frightened_timer <= 0:
             return
         self.state.frightened_timer -= delta_time
@@ -317,18 +341,22 @@ class Game(BaseModel):
                     ghost.state = "alive"
 
     def check_game_over(self) -> bool:
+        """Return whether the remaining lives or time make the game end."""
         return self.state.lives <= 0 or self.time_left <= 0
 
     def check_level_completion(self) -> bool:
+        """Return whether all Pac-Gums and Super Pac-Gums are eaten."""
         return (all(g.eaten for g in self.state.pacgums)
                 and all(g.eaten for g in self.state.super_pacgums))
 
     def previous_level(self) -> None:
+        """Load the previous level or keep the current level at level zero."""
         if self.level_index > 0:
             self.load_level(self.level_index - 1)
         self.level_completed = True
 
     def advance_level(self) -> None:
+        """Advance to the next level or enter the won state at the end."""
         next_index = self.level_index + 1
         if next_index >= len(self.config.data.get("level", [])):
             self.status = "won"

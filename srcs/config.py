@@ -10,6 +10,7 @@ RED = "\033[91m"
 
 
 class Config(BaseModel):
+    """Load, validate, and expose game configuration values."""
 
     file_path: str = ""
     data: dict[str, Any] = {}
@@ -29,6 +30,7 @@ class Config(BaseModel):
     def reject_duplicate_params(
         pairs: list[tuple[str, Any]],
     ) -> dict[str, Any]:
+        """Build a JSON object mapping while rejecting duplicate keys."""
         params: dict[str, Any] = {}
         for key, value in pairs:
             if key in params:
@@ -38,6 +40,7 @@ class Config(BaseModel):
 
     @staticmethod
     def check_values(value: Any, path: str = "config") -> None:
+        """Reject negative numeric values recursively in JSON data."""
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             if value < 0:
                 raise ValueError(f"{path} cannot be negative")
@@ -49,6 +52,7 @@ class Config(BaseModel):
                 Config.check_values(item, f"{path}[{index}]")
 
     def parse(self, content: str) -> dict[str, Any]:
+        """Parse JSON text and reject duplicate keys and negative values."""
         data: dict[str, Any] = json.loads(
             content, object_pairs_hook=self.reject_duplicate_params
         )
@@ -56,6 +60,7 @@ class Config(BaseModel):
         return data
 
     def extract(self) -> None:
+        """Read the configured file and apply supported default values."""
         try:
             with open(self.file_path, "r") as f:
                 content = "".join(line.split("#", 1)[0] + "\n" for line in f)
@@ -84,6 +89,8 @@ class Config(BaseModel):
 
 
 class GameState(BaseModel):
+    """Store the live entities and mutable results of the active game."""
+
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     pacman: Pacman | None = None
@@ -96,15 +103,19 @@ class GameState(BaseModel):
 
 
 class GameResults():
+    """Share final score and level data with end-of-game screens."""
+
     _instance: 'GameResults | None' = None
 
     @classmethod
     def _getinstance(cls) -> 'GameResults':
+        """Return the initialized singleton or raise if it is unavailable."""
         if cls._instance is None:
             raise RuntimeError("Game results have not been initialized")
         return cls._instance
 
     def __new__(cls, *args: Any, **kwargs: Any) -> 'GameResults':
+        """Create and retain the single shared results instance."""
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
@@ -112,6 +123,7 @@ class GameResults():
     def __init__(
         self, score: int, level: int, file: str = 'highscores.json'
     ) -> None:
+        """Store the final score, completed level, and high-score path."""
         self.score = score
         self.level = level
         self.file = file
