@@ -49,6 +49,7 @@ class PacGum(BaseModel):
 class SuperPacGum(PacGum):
     pass
 
+
 class Ghost(BaseModel):
     x: int
     y: int
