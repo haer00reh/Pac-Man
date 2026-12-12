@@ -242,7 +242,8 @@ class Game(BaseModel):
             self.state.pacman.y - self.state.pacman.prev_y) * t)
 
     def update_ghost_visuals(self) -> None:
-        """Interpolate every ghost's display position between grid positions."""
+        """Interpolate every ghost's display position
+           between grid positions."""
         for ghost in self.state.ghosts:
             if ghost.visual_x is None or ghost.visual_y is None:
                 continue
