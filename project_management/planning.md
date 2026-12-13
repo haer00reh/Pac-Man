@@ -2,6 +2,9 @@
 
 ## 1. Project Overview
 
+![Project diagram](./project_diagram.png)
+
+
 The goal of this project was to recreate the classic Pac-Man game, implementing its core mechanics, game logic, and graphical interface.
 
 The project was developed collaboratively by two students, with responsibilities divided according to different components.

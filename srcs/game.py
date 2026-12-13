@@ -10,8 +10,8 @@ from enum import Enum
 from typing import List, Tuple, Dict
 
 FULL_WALL = 15
-PACMAN_STEP = 0.2
-GHOST_STEP = 0.6
+PACMAN_STEP = 0.4
+GHOST_STEP = 0.47
 FRIGHTENED_TIME = 8.0
 
 DIRECTIONS: Dict[str, Tuple[int, int, int, int]] = {
@@ -246,17 +246,21 @@ class Game(BaseModel):
         """Interpolate every ghost's display position
            between grid positions."""
         for ghost in self.state.ghosts:
+            if ghost.frozen:
+                continue
             if ghost.visual_x is None or ghost.visual_y is None:
                 continue
             t = self.ghost_acc / GHOST_STEP
-            ghost.visual_x = ghost.prev_x + (ghost.x - ghost.prev_x) * t
             ghost.visual_y = ghost.prev_y + (ghost.y - ghost.prev_y) * t
+            ghost.visual_x = ghost.prev_x + (ghost.x - ghost.prev_x) * t
 
     def update_ghosts(self) -> None:
         """Update each ghost by chasing or fleeing according to its state."""
         blinky = next((g for g in self.state.ghosts if isinstance(g, Blinky)),
                       None)
         for ghost in self.state.ghosts:
+            if ghost.frozen:
+                continue
             if ghost.edible:
                 ghost.run(self.maze)
             else:
@@ -265,6 +269,9 @@ class Game(BaseModel):
     def eat_ghost(self, ghost: Ghost) -> None:
         """Award a ghost's score and respawn it at its start position."""
         self.state.score += ghost.score
+        self.state.frozen_timer = 2.0
+        ghost.frozen = True
+        ghost.state = "dead"
         ghost.respawn()
 
     def reset_positions(self) -> None:
@@ -277,6 +284,7 @@ class Game(BaseModel):
         self.direction = Direction.NONE
         self.next_direction = Direction.NONE
         self.state.frightened_timer = 0.0
+        self.state.frozen_timer = 0.0
         for ghost in self.state.ghosts:
             ghost.respawn()
 
@@ -291,7 +299,7 @@ class Game(BaseModel):
     def check_ghost_collisions(self) -> None:
         """Resolve collisions between Pac-Man and every ghost."""
         pacman = self.state.pacman
-        EPSILON = 0.4
+        EPSILON = 0.8
         if not pacman:
             return
         for ghost in self.state.ghosts:
@@ -343,6 +351,17 @@ class Game(BaseModel):
                     ghost.edible = False
                     ghost.state = "alive"
 
+    def update_frozen(self, delta_time: float) -> None:
+        "updates the frozen timer when a ghost has just been eaten"
+        if self.state.frozen_timer <= 0:
+            return
+        self.state.frozen_timer -= delta_time
+        if self.state.frozen_timer <= 0:
+            self.state.frozen_timer = 0.0
+            for ghost in self.state.ghosts:
+                if ghost.frozen:
+                    ghost.frozen = False
+
     def check_game_over(self) -> bool:
         """Return whether the remaining lives or time make the game end."""
         return self.state.lives <= 0 or self.time_left <= 0
@@ -374,6 +393,7 @@ class Game(BaseModel):
 
         self.time_left -= delta_time
         self.update_frightened(delta_time)
+        self.update_frozen(delta_time)
         if self.cheats[Cheats.SKIP_LEVEL]:
             self.advance_level()
             self.cheats[Cheats.SKIP_LEVEL] = False
@@ -389,6 +409,7 @@ class Game(BaseModel):
             self.check_ghost_collisions()
 
         self.ghost_acc += delta_time
+
         while self.ghost_acc >= GHOST_STEP and self.status == "running":
             self.ghost_acc -= GHOST_STEP
             if not self.cheats[Cheats.FREEZE_GHOSTS]:

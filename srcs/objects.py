@@ -68,6 +68,7 @@ class Ghost(BaseModel):
     start_x: int
     start_y: int
     pacman: Pacman
+    frozen: bool = False
     state: str
     edible: bool = False
     score: int = 0

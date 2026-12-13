@@ -99,6 +99,7 @@ class GameState(BaseModel):
     score: int = 0
     lives: int = 3
     frightened_timer: float = 0.0
+    frozen_timer: float = 0.0
     ghosts: list[Ghost] = Field(default_factory=list)
     pacgums: list[PacGum] = Field(default_factory=list)
     super_pacgums: list[SuperPacGum] = Field(default_factory=list)
