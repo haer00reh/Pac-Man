@@ -86,6 +86,8 @@ class Config(BaseModel):
         self.point_per_gum = self.data.get("points_per_pacgum", 1)
         self.point_per_sgum = self.data.get("points_per_super_pacgum", 3)
         self.point_per_ghost = self.data.get("points_per_ghost", 6)
+        self.highscore_file = self.data.get(
+            "highscore_filename", 'highscores.json')
 
 
 class GameState(BaseModel):
