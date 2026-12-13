@@ -290,17 +290,17 @@ class Game(BaseModel):
     def check_ghost_collisions(self) -> None:
         """Resolve collisions between Pac-Man and every ghost."""
         pacman = self.state.pacman
+        EPSILON = 0.4
         if not pacman:
             return
         for ghost in self.state.ghosts:
-            if (ghost.x, ghost.y) != (pacman.x, pacman.y):
-                continue
-            if ghost.edible:
-                self.eat_ghost(ghost)
-            else:
-                if not self.cheats[Cheats.INVINCIBLE]:
-                    self.lose_life()
-                return
+            if abs(ghost.visual_x - pacman.visual_x) < EPSILON and abs(ghost.visual_y - pacman.visual_y) < EPSILON:
+                if ghost.edible:
+                    self.eat_ghost(ghost)
+                else:
+                    if not self.cheats[Cheats.INVINCIBLE]:
+                        self.lose_life()
+                    return
 
     def frighten_ghosts(self) -> None:
         """Make ghosts edible and start the frightened timer."""

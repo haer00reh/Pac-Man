@@ -3,7 +3,7 @@
     "highscore_filename": "highscores.json",
 
     # Game settings
-    "lives": 3,
+    "lives": 30,
     "level_max_time": 90,
 
     # Scoring
