@@ -295,7 +295,8 @@ class Game(BaseModel):
         if not pacman:
             return
         for ghost in self.state.ghosts:
-            if abs(ghost.visual_x - pacman.visual_x) < EPSILON and abs(ghost.visual_y - pacman.visual_y) < EPSILON:
+            if (abs(ghost.visual_x - pacman.visual_x) < EPSILON
+               and abs(ghost.visual_y - pacman.visual_y) < EPSILON):
                 if ghost.edible:
                     self.eat_ghost(ghost)
                 else:
