@@ -271,7 +271,6 @@ class Game(BaseModel):
         self.state.score += ghost.score
         self.state.frozen_timer = 2.0
         ghost.frozen = True
-        ghost.state = "dead"
         ghost.respawn()
 
     def reset_positions(self) -> None:
