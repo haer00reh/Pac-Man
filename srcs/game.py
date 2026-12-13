@@ -30,6 +30,7 @@ class Cheats(Enum):
     FREEZE_GHOSTS = "freeze_ghosts"
     SKIP_LEVEL = "skip_level"
     BACK_SKIP = "back_skip"
+    FRIGHTEN = "frighten"
 
 
 class Direction(Enum):
@@ -392,6 +393,10 @@ class Game(BaseModel):
             if not self.cheats[Cheats.FREEZE_GHOSTS]:
                 self.update_ghosts()
             self.check_ghost_collisions()
+
+        if self.cheats[Cheats.FRIGHTEN]:
+            self.frighten_ghosts()
+            self.cheats[Cheats.FRIGHTEN] = False
 
         self.update_visuals()
         if not self.cheats[Cheats.FREEZE_GHOSTS]:

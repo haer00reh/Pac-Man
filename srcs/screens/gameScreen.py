@@ -107,3 +107,5 @@ class GameScreen(Screen):
                     self.toggle_cheat(Cheats.FREEZE_GHOSTS)
                 elif e.key == py.K_b:
                     self.toggle_cheat(Cheats.BACK_SKIP)
+                elif e.key == py.K_s:
+                    self.toggle_cheat(Cheats.FRIGHTEN)
