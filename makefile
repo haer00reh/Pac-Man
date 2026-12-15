@@ -7,6 +7,9 @@ all:
 clean:
 	@rm -rf srcs/__pycache* srcs/*/__pycache* .mypy_cache
 
+fclean: clean
+	@rm -rf .venv
+
 install:
 	uv sync
 
@@ -15,5 +18,7 @@ debug:
 
 
 lint:
-	flake8 pac-man.py srcs/*.py
-	mypy pac-man.py --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	flake8 .
+	mypy . --warn-return-any \
+	--warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs \
+	--check-untyped-defs

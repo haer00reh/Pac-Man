@@ -20,7 +20,20 @@ FORTY_TWO_TEMPLATE = [
 
 
 class Drawer:
+    """Handle rendering of the game maze, player, ghosts, and visual
+    elements."""
     def __init__(self, game: Game) -> None:
+        """Initialize the game drawer and load graphical assets.
+
+        Stores the game instance and maze dimensions, loads the player and
+        ghost images, and initializes animation-related attributes.
+
+        Args:
+            game: Game instance providing the maze, dimensions, and game state.
+
+        Returns:
+            None
+        """
         self.game = game
         self.maze = game.maze
         self.maze_width = game.size[0]
@@ -39,6 +52,18 @@ class Drawer:
             (self.pacman_open_mouth, self.pacman_close_mouth))
 
     def update(self, game: Game, surface: py.Surface) -> None:
+        """Update the drawer's game references and redraw the maze.
+
+        Refreshes the game instance, maze, and maze dimensions before rendering
+        the updated maze onto the provided surface.
+
+        Args:
+            game: Updated game instance containing the current maze state.
+            surface: Pygame surface on which the maze is rendered.
+
+        Returns:
+            None
+        """
         self.game = game
         self.maze = game.maze
         self.maze_width = game.size[0]
@@ -128,6 +153,15 @@ class Drawer:
     def get_pacgums_pos(
         self, ll: Sequence[PacGum]
     ) -> List[Tuple[int, int]]:
+        """Retrieve the grid coordinates of uneaten Pac-Gums.
+
+        Args:
+            ll: List of Pac-Gum objects to filter.
+
+        Returns:
+            A list of (x, y) coordinate tuples for Pac-Gums that have not
+            been eaten.
+        """
         return [(gum.x, gum.y) for gum in ll if gum.eaten is False]
 
     def draw_maze(
@@ -143,6 +177,15 @@ class Drawer:
         forty_two_color: str = "gold",
         thickness: int = 8,
     ) -> None:
+        """Render the maze, walls, collectibles, Pac-Man, and ghosts.
+
+        Calculates the maze position and cell size based on the available
+        surface dimensions and margins. Draws regular walls first, followed
+        by the centered '42' pattern, collectibles, ghosts, and Pac-Man.
+
+        Returns:
+            None
+        """
         grid = self.maze
         width = self.maze_width
         height = self.maze_height
@@ -239,6 +282,14 @@ class Drawer:
 
     def get_pacman_image(self, pacman: Tuple[py.Surface, py.Surface]
                          ) -> py.Surface:
+        """Retrieve and resize the current Pac-Man animation frame.
+
+        Args:
+            pacman: Tuple containing the open-mouth and closed-mouth images.
+
+        Returns:
+            A resized Pygame surface representing the current Pac-Man frame.
+        """
         sx = 40
         sy = 40
         if 20 > self.game.size[0] > 15:
@@ -253,6 +304,12 @@ class Drawer:
         return py.transform.scale(img, (sx, sy))
 
     def get_ghosts_image(self) -> List[Tuple[Ghost, py.Surface]]:
+        """Retrieve and resize the images of active ghosts.
+
+        Returns:
+            A list of tuples containing each active ghost and its corresponding
+            resized image surface.
+        """
         ghosts: List[Ghost] = self.game.state.ghosts
         res = []
         img: py.Surface | None = None
@@ -285,6 +342,13 @@ class Drawer:
         return res
 
     def update_direction(self) -> Tuple[py.Surface, py.Rect]:
+        """Update Pac-Man's animation image and orient it toward the next
+        direction.
+
+        Returns:
+            A tuple containing the transformed Pac-Man image and its bounding
+            rectangle.
+        """
         angle = 0
         if (self.game.next_direction is Direction.NORTH):
             angle = 90

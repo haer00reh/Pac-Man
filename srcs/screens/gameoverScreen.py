@@ -9,7 +9,13 @@ from srcs.error import Error
 
 
 class GameOverScreen(Screen):
+    """Represent the game-over screen and handle player score submission."""
     def __init__(self) -> None:
+        """
+        Initialize the game-over screen.
+
+        Sets up the background, input box, game results, and screen state.
+        """
         self.next_screen: Screens = Screens.NONE
         self.width: int
         self.height: int
@@ -33,6 +39,14 @@ class GameOverScreen(Screen):
         py.display.set_caption(self.caption_text)
 
     def draw(self, screen: py.Surface) -> None:
+        """Render the game-over screen.
+
+        Args:
+            screen: Pygame surface on which the screen is drawn.
+
+        Returns:
+            None
+        """
         screen.blit(self.background, (0, 0))
         py.draw.rect(
             screen, self.box_color, self.text_box_rect, border_radius=6)
@@ -47,9 +61,29 @@ class GameOverScreen(Screen):
         screen.blit(*self.get_info())
 
     def update(self, dt: float, surface: py.Surface) -> None:
+        """Update the game-over screen state.
+
+        Args:
+            dt: Time elapsed since the previous frame, in seconds.
+            surface: Pygame surface associated with the current screen.
+
+        Returns:
+            None
+        """
         pass
 
     def event_handler(self, events: List[py.event.Event]) -> None:
+        """Handle keyboard events for player name input and score submission.
+
+        Processes character input, backspace, and Enter key events. Submits the
+        score when the player enters a non-empty name.
+
+        Args:
+            events: List of Pygame events to process.
+
+        Returns:
+            None
+        """
         for e in events:
             if e.type == py.KEYDOWN:
                 if e.key == py.K_RETURN:
@@ -66,6 +100,16 @@ class GameOverScreen(Screen):
                                         else '')
 
     def valid_name(self, s: str) -> bool:
+        """Check whether a character is valid for a player name.
+
+        Accepts alphanumeric characters and spaces.
+
+        Args:
+            s: Character to validate.
+
+        Returns:
+            True if the character is alphanumeric or a space, otherwise False.
+        """
         if s in ' ':
             return True
         if not s.isalnum():
@@ -73,6 +117,12 @@ class GameOverScreen(Screen):
         return True
 
     def get_info(self) -> Tuple[py.Surface, py.Rect]:
+        """Render the player's score and current level.
+
+        Returns:
+            A tuple containing the rendered text surface and its position
+            rectangle.
+        """
         text: py.Surface = Font.CUSTOM(size=20).render(
             (f"score: {self.results.score}    "
              f"level: {self.results.level}").upper(),
@@ -86,6 +136,11 @@ class GameOverScreen(Screen):
         return text, text_rect
 
     def save_record(self) -> None:
+        """Save the player's score and level to the records file.
+
+        Creates the records file if it does not exist; otherwise, appends the
+        new record while preserving the existing records.
+        """
         file: Path = Path(self.results.file)
         self.input_text = self.input_text.strip()
         if not file.exists():
@@ -94,6 +149,19 @@ class GameOverScreen(Screen):
             self.append(file)
 
     def write(self, f: Path) -> None:
+        """Create the records file with the player's current result.
+
+        Writes the player's name, score, and level as a JSON list.
+
+        Args:
+            f: Path to the records file.
+
+        Returns:
+            None
+
+        Raises:
+            Error: If an exception occurs while writing the records file.
+        """
         try:
             with open(f.__str__(), 'w', encoding='utf-8') as fd:
                 data = []
@@ -107,6 +175,22 @@ class GameOverScreen(Screen):
             raise Error(e)
 
     def append(self, f: Path) -> None:
+        """Append the player's result to the existing records file.
+
+        Loads existing records, sorts them by score in descending order,
+        and retains the highest-scoring entries before adding the new record.
+        If the JSON file is invalid, recreates it using the current result.
+
+        Args:
+            f: Path to the records file.
+
+        Returns:
+            None
+
+        Raises:
+            Error: If an exception occurs while reading or writing the records
+            file.
+        """
         try:
             with open(f.__str__(), 'r', encoding='utf-8') as fd:
                 data: List[Dict[str, str | int]] = json.load(fd)
@@ -127,6 +211,12 @@ class GameOverScreen(Screen):
             raise Error(e)
 
     def get_message(self) -> Tuple[py.Surface, py.Rect]:
+        """Render the instruction message displayed on the game-over screen.
+
+        Returns:
+            A tuple containing the rendered message surface and its position
+            rectangle.
+        """
         text: py.Surface = Font.CUSTOM(size=20).render(
             "enter your name and press enter to save score".upper(),
             True,

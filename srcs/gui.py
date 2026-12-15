@@ -9,7 +9,17 @@ from typing import Tuple, List
 
 
 class GUI:
+    """Manage the Pygame application window and main event loop.
+
+    Handles screen initialization, event processing, screen transitions,
+    frame updates, rendering, and application shutdown.
+    """
     def __init__(self) -> None:
+        """Initialize and run the graphical user interface.
+
+        Returns:
+            None
+        """
         py.init()
 
         displays: List[Tuple[int, int]] = py.display.get_desktop_sizes()

@@ -8,8 +8,17 @@ from srcs.config import GameResults
 
 
 class GameScreen(Screen):
+    """Manage the main gameplay screen, including rendering, updates, and
+    input handling.
+    """
 
     def __init__(self) -> None:
+        """Initialize the game screen.
+
+        Creates and configures the game instance, initializes the screen
+        dimensions,
+        sets up the maze drawer, and initializes the screen timer.
+        """
         self.next_screen: Screens = Screens.NONE
         self.quit: bool = False
         self.game: Game = Game()
@@ -23,6 +32,11 @@ class GameScreen(Screen):
         self.timer: float = 0
 
     def get_score(self) -> py.Surface:
+        """Render the player's current score.
+
+        Returns:
+            A Pygame surface containing the player's score.
+        """
         return (Font.CUSTOM(size=15).render(
             f"SCORE :  {self.game.state.score}",
             True,
@@ -30,6 +44,11 @@ class GameScreen(Screen):
         ))
 
     def get_timer(self) -> py.Surface:
+        """Render the remaining game time.
+
+        Returns:
+            A Pygame surface containing the remaining time in seconds.
+        """
         return (Font.CUSTOM(size=15).render(
             f"TIMER :  {int(self.game.time_left)}",
             True,
@@ -37,6 +56,11 @@ class GameScreen(Screen):
         ))
 
     def get_level(self) -> py.Surface:
+        """Render the current game level.
+
+        Returns:
+            A Pygame surface containing the current level number.
+        """
         return (Font.CUSTOM(size=15).render(
             f"LEVEL  :  {self.game.level_index + 1}",
             True,
@@ -44,6 +68,11 @@ class GameScreen(Screen):
         ))
 
     def get_lives(self) -> py.Surface:
+        """Render the player's remaining lives.
+
+        Returns:
+            A Pygame surface containing the number of remaining lives.
+        """
         return (Font.CUSTOM(size=15).render(
             f"LIVES  :  {self.game.state.lives}",
             True,
@@ -51,6 +80,16 @@ class GameScreen(Screen):
         ))
 
     def draw(self, screen: py.Surface) -> None:
+        """Render the game screen and its interface elements.
+
+        Draws the maze, score, timer, current level, and remaining lives.
+
+        Args:
+            screen: Pygame surface on which the game screen is rendered.
+
+        Returns:
+            None
+        """
         screen.fill((0, 0, 0))
         self.drawer.draw_maze(screen)
         score = self.get_score()
@@ -63,6 +102,20 @@ class GameScreen(Screen):
         screen.blit(lives, (50, (self.h // 4) + 300))
 
     def update(self, dt: float, surface: py.Surface) -> None:
+        """Update the game state and handle gameplay transitions.
+
+        Updates the game logic, controls the maze animation timing, handles
+        level completion, and determines whether to transition to the game-over
+        or victory screen. Stores the final game results when a transition
+        occurs.
+
+        Args:
+            dt: Time elapsed since the previous frame, in seconds.
+            surface: Pygame surface used for updating the drawer.
+
+        Returns:
+            None
+        """
         self.game.update(dt)
         if self.timer >= 0.12:
             self.timer = 0
@@ -85,10 +138,31 @@ class GameScreen(Screen):
                 )
 
     def toggle_cheat(self, cheat: Cheats) -> None:
+        """Toggle a cheat option when cheats are enabled.
+
+        Changes the activation state of the specified cheat.
+
+        Args:
+            cheat: Cheat option whose activation state should be toggled.
+
+        Returns:
+            None
+        """
         if self.game.cheats_enabled:
             self.game.cheats[cheat] = not self.game.cheats[cheat]
 
     def event_handler(self, events: list[py.event.Event]) -> None:
+        """Handle keyboard events during gameplay.
+
+        Maps directional keys to player movement and designated keys to
+        gameplay cheat options.
+
+        Args:
+            events: List of Pygame events to process.
+
+        Returns:
+            None
+        """
         for e in events:
             if e.type == py.KEYDOWN:
                 if e.key == py.K_LEFT:
