@@ -77,6 +77,8 @@ class Ghost(BaseModel):
         """Reset this ghost to its starting position and alive state."""
         self.x = self.start_x
         self.y = self.start_y
+        self.prev_x = self.start_x
+        self.prev_y = self.start_y
         self.visual_x = float(self.start_x)
         self.visual_y = float(self.start_y)
         self.state = "alive"
