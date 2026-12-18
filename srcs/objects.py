@@ -116,20 +116,20 @@ class Ghost(BaseModel):
         if start == goal:
             return start
         queue = deque([start])
-        parents: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
+        graph: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
         while queue:
             x, y = queue.popleft()
             if (x, y) == goal:
                 current = goal
-                while parents[current] != start:
-                    parent = parents[current]
+                while graph[current] != start:
+                    parent = graph[current]
                     assert parent is not None
                     current = parent
                 return current
             for neighbor in open_neighbors(x, y, maze):
-                if neighbor in parents:
+                if neighbor in graph:
                     continue
-                parents[neighbor] = (x, y)
+                graph[neighbor] = (x, y)
                 queue.append(neighbor)
         return None
 

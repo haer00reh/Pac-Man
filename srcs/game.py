@@ -10,8 +10,8 @@ from enum import Enum
 from typing import List, Tuple, Dict
 
 FULL_WALL = 15
-PACMAN_STEP = 0.4
-GHOST_STEP = 0.47
+PACMAN_STEP = 0.3
+GHOST_STEP = 0.6
 FRIGHTENED_TIME = 8.0
 
 DIRECTIONS: Dict[str, Tuple[int, int, int, int]] = {
@@ -386,7 +386,7 @@ class Game(BaseModel):
         self.level_completed = True
 
     def update(self, delta_time: float) -> None:
-        """delta_time in seconds."""
+        """updates the game state attribues with each call."""
         if self.status != "running":
             return
 

@@ -18,8 +18,8 @@
     # Level definitions
     "level": [
         {
-            "width": 12, #Asssf
-            "height": 12
+            "width": 16, #Asssf
+            "height": 16
         },
         {
             "width": 20,

@@ -2,10 +2,10 @@ all:
 	@clear
 	@uv run python3 pac-man.py config.json
 	@$(MAKE) clean
-# 	clear
+
 
 clean:
-	@rm -rf srcs/__pycache* srcs/*/__pycache* .mypy_cache
+	@rm -rf srcs/__pycache* srcs/*/__pycache* .mypy_cache build dist
 
 fclean: clean
 	@rm -rf .venv
@@ -16,9 +16,15 @@ install:
 debug:
 	uv run python3 -m pdb pac-man.py config.json
 
+build:
+	uv run pyinstaller --clean --noconfirm pacman.spec
+	cp config.json dist/PacMan/config.json
+	printf '%s\n' '#!/bin/sh' 'cd "$$(dirname "$$0")/_internal" || exit 1' 'exec ../PacMan ../config.json' > dist/PacMan/launcher.sh
+	chmod +x dist/PacMan/launcher.sh
+	cp INSTRUCTIONS.md dist/PacMan/
 
 lint:
-	flake8 pac-man.py srcs/*.py
+	flake8 . --exclude=.venv/
 	mypy . --warn-return-any \
 	--warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs \
 	--check-untyped-defs

@@ -28,7 +28,7 @@ class LeaderboardScreen(Screen):
         self.leaderboard: List[Dict[str, str | int]] = []
         self.file_not_found: bool = True
         self.message_event = Font.CUSTOM(size=15).render(
-            f"Press {"space".upper()} to return to the menu",
+            f"Press {'space'.upper()} to return to the menu",
             True,
             "yellow"
         )
