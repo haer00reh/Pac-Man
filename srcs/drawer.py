@@ -326,6 +326,8 @@ class Drawer:
         for gh in ghosts:
             if gh.state == 'dead':
                 continue
+            if gh.frozen:
+                continue
             if isinstance(gh, Blinky):
                 img = py.transform.scale(self.blinky_img, (sx, sy))
             if isinstance(gh, Clyde):
