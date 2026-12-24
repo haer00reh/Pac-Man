@@ -5,6 +5,7 @@ from srcs.screens.gameoverScreen import GameOverScreen
 from srcs.screens.gameScreen import GameScreen
 from srcs.screens.leaderboardScreen import LeaderboardScreen
 from srcs.screens.wonscreen import WonScreen
+from srcs.screens.instructionScreen import InstructionScreen
 from typing import Tuple, List
 
 
@@ -32,7 +33,7 @@ class GUI:
         self.running: bool = True
         current_screen: (
             MenuScreen | GameOverScreen | LeaderboardScreen
-            | GameScreen | WonScreen) = MenuScreen()
+            | GameScreen | WonScreen | InstructionScreen) = MenuScreen()
         clock: py.time.Clock = py.time.Clock()
         py.display.set_icon(self.icon)
         quit_message: py.Surface = Font.CUSTOM(size=15).render(
@@ -69,6 +70,8 @@ class GUI:
                     current_screen = GameOverScreen()
                 elif current_screen.next_screen == Screens.WONSCREEN:
                     current_screen = WonScreen()
+                elif current_screen.next_screen == Screens.INSTRUCTIONSCREEN:
+                    current_screen = InstructionScreen()
                 current_screen.next_screen = Screens.NONE
 
             self.screen.blit(quit_message, quit_message_rect)

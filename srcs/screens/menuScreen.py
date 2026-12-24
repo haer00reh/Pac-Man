@@ -31,8 +31,12 @@ class MenuScreen(Screen):
             (self.width // 2, (self.height // 2) + 80),
             "leaderboard".upper()
         )
+        self.instruction_btn: Button = Button(
+                    (self.width // 2, (self.height // 2) + 160),
+                    "Help".upper()
+                )
         self.exit_btn: Button = Button(
-            (self.width // 2, (self.height // 2) + 160),
+            (self.width // 2, (self.height // 2) + 240),
             "exit".upper()
         )
         py.display.set_caption(self.caption_text)
@@ -53,11 +57,13 @@ class MenuScreen(Screen):
         screen.blit(self.heading, self.heading_rect)
         self.start_btn.draw(screen)
         self.exit_btn.draw(screen)
+        self.instruction_btn.draw(screen)
         self.leaderboard_btn.draw(screen)
 
         self.exit_btn.hover(py.mouse.get_pos())
         self.start_btn.hover(py.mouse.get_pos())
         self.leaderboard_btn.hover(py.mouse.get_pos())
+        self.instruction_btn.hover(py.mouse.get_pos())
 
     def update(self, dt: float, surface: py.Surface) -> None:
         """Update the main menu screen state.
@@ -92,3 +98,5 @@ class MenuScreen(Screen):
                 self.next_screen = Screens.GAMESCREEN
             if self.leaderboard_btn.clicked(event):
                 self.next_screen = Screens.LEADERBOARDSCREEN
+            if self.instruction_btn.clicked(event):
+                self.next_screen = Screens.INSTRUCTIONSCREEN
