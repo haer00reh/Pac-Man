@@ -269,7 +269,7 @@ class Game(BaseModel):
     def eat_ghost(self, ghost: Ghost) -> None:
         """Award a ghost's score and respawn it at its start position."""
         self.state.score += ghost.score
-        self.state.frozen_timer = 6.0
+        self.state.frozen_timer = 4.0
         ghost.frozen = True
         ghost.respawn()
 
