@@ -83,7 +83,6 @@ class Ghost(BaseModel):
         self.visual_y = float(self.start_y)
         self.state = "alive"
         self.edible = False
-        self.frozen = False
 
     def get_ahead_position(self, distance: int) -> tuple[int, int]:
         """Return Pac-Man's position projected ahead by a tile distance."""

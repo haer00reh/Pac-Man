@@ -269,7 +269,7 @@ class Game(BaseModel):
     def eat_ghost(self, ghost: Ghost) -> None:
         """Award a ghost's score and respawn it at its start position."""
         self.state.score += ghost.score
-        self.state.frozen_timer = 2.0
+        self.state.frozen_timer = 6.0
         ghost.frozen = True
         ghost.respawn()
 
@@ -285,6 +285,7 @@ class Game(BaseModel):
         self.state.frightened_timer = 0.0
         self.state.frozen_timer = 0.0
         for ghost in self.state.ghosts:
+            ghost.frozen = False
             ghost.respawn()
 
     def lose_life(self) -> None:
@@ -307,6 +308,8 @@ class Game(BaseModel):
                 if ghost.edible:
                     self.eat_ghost(ghost)
                 else:
+                    if ghost.frozen:
+                        continue
                     if not self.cheats[Cheats.INVINCIBLE]:
                         self.lose_life()
                     return
