@@ -31,13 +31,59 @@ AI tools were used as development assistants for:
 
 All project implementation and development decisions were reviewed by the authors.
 
-## Software Architecture and Implementation
+## Implementation
+
+The application is implemented in Python with Pygame for the window, event
+handling, and rendering. `pac-man.py` starts the application and
+`srcs/gui.py` owns the screen-state loop. The loop forwards Pygame events and
+frame time to the active screen, which then updates the game or user interface
+and determines which screen should be displayed next.
+
+The game engine is concentrated in `srcs/game.py`. `Game.setup()` loads the
+configuration, `load_level()` generates the maze and active level, and
+`update(delta_time)` advances movement, timers, ghost behavior, collisions,
+scoring, life loss, and level transitions. Pydantic models in `srcs/objects.py`
+and `srcs/config.py` provide typed state and result containers for the engine
+and screens.
+
+Maze connectivity is provided by the third-party A-Maze-ing package:
+`MazeGenerator(seed=..., size=...)` supplies the wall bitmask used for
+movement. Ghost classes in `srcs/ghosts.py` implement different chase or flee
+strategies, while `srcs/drawer.py` converts the engine's grid and visual
+coordinates into Pygame positions.
+
+The frontend screens in `srcs/screens/` render the menu, instructions,
+game, game-over and victory states, and leaderboard. After play ends, the
+singleton `GameResults` in `srcs/config.py` carries the final score and level to
+the appropriate result screen. The result screen saves the player name, score,
+and level as JSON and `LeaderboardScreen` reloads and ranks those records.
+
+## General Software Architecture
 
 The project follows a simple backend/frontend-style separation. Pygame and the
 screen classes form the frontend, while `game.py` acts as the backend game
 engine. The two sides communicate through the `GameState` object: the frontend sends
 input and time to the engine, and the engine exposes the updated state for the
 frontend to render.
+
+The main relationships are:
+
+- `pac-man.py` and `srcs/gui.py` initialize Pygame and coordinate the active
+  screen.
+- `srcs/screens/` contains UI adapters and each `Screen` subclass manages its
+  own events, updates, and rendering.
+- `srcs/game.py` contains the `Game` engine. It composes `GameState`,
+  configuration data, mazes, Pac-Man, Pac-Gums, and ghosts.
+- `srcs/config.py` parses configuration and carries final game results through
+  `Config` and `GameResults`.
+- `srcs/objects.py` defines the typed entity and state models consumed by the
+  engine and renderer.
+- `srcs/ghosts.py` extends the shared ghost model with movement and targeting
+  behavior for the individual ghost types.
+- `srcs/drawer.py` acts as the presentation bridge between engine coordinates
+  and Pygame surfaces.
+- `srcs/screens/gameoverScreen.py`, `srcs/screens/wonscreen.py`, and
+  `srcs/screens/leaderboardScreen.py` form the highscore flow.
 
 ## `game.py`: the game engine by haer-reh
 
@@ -119,14 +165,14 @@ mazegenerator-2.1.0-py3-none-any.whl is a third-party package used to generate r
 | :--- | :--- | :--- | :--- |
 | `lives` | `int` | `3` | Starting number of player lives. |
 | `level_max_time` | `int` | `90` | Time limit per level (in seconds). |
-| `points_per_pacgum` | `int` | `2` | Points awarded per standard Pac-Gum collected. |
-| `points_per_superpacgum` | `int` | `5` | Points awarded per Super Pac-Gum collected. |
-| `points_per_ghost` | `int` | `10` | Points awarded per ghost eaten. |
+| `points_per_pacgum` | `int` | `1` | Points awarded per standard Pac-Gum collected. |
+| `points_per_super_pacgum` | `int` | `3` | Points awarded per Super Pac-Gum collected. |
+| `points_per_ghost` | `int` | `6` | Points awarded per ghost eaten. |
 | `pacgum` | `int` | `0` | Number of Pac-Gums spawned per level. |
 | `seed` | `int` | `42` | RNG seed for deterministic map generation. |
-| `cheat_mode` | `bool` | `false` | Enables debug/cheat features when `true`. |
-| `highscore_file` | `string` | `"highscores.json"` | File path used to save and load high scores. |
-| `levels` | `list[dict]` | `[]` *(Exits)* | List of level dimensions (`width`, `height`). **Required** — the game exits if omitted or empty. |
+| `cheats` | `bool` | `false` | Enables debug/cheat features when `true`. |
+| `highscore_filename` | `string` | `"highscores.json"` | File path used to save and load high scores. |
+| `level` | `list[dict]` | `[]` *(Exits)* | List of level dimensions (`width`, `height`). **Required** — the game exits if omitted or empty. |
 
 ### Example (`configs/default.json`)
 
@@ -135,19 +181,48 @@ mazegenerator-2.1.0-py3-none-any.whl is a third-party package used to generate r
   "lives": 3,
   "level_max_time": 90,
   "points_per_pacgum": 2,
-  "points_per_superpacgum": 5,
+  "points_per_super_pacgum": 5,
   "points_per_ghost": 10,
   "pacgum": 50,
   "seed": 42,
-  "cheat_mode": false,
-  "highscore_file": "highscores.json",
-  "levels": [
+  "cheats": false,
+  "highscore_filename": "highscores.json",
+  "level": [
     { "width": 15, "height": 15 },
     { "width": 20, "height": 20 }
   ]
 }
 ```
-> **Note:** Any omitted optional parameter automatically falls back to its default value. Make sure `levels` contains at least one valid `{ "width": N, "height": N }` entry so the game does not quit immediately on launch.
+> **Note:** Any omitted optional parameter automatically falls back to its default value. Make sure `level` contains at least one valid `{ "width": N, "height": N }` entry so the game does not quit immediately on launch.
+
+## Highscore
+
+The score is a single integer held by `GameState` while the game is running.
+It increases when Pac-Man collects a regular Pac-Gum or Super Pac-Gum, and
+when an edible ghost is eaten. All point values come from the configuration,
+which makes the scoring rules easy to review and change without altering the
+game engine.
+
+When a game ends, the game-over or victory screen displays the final score and
+level. The player can enter an alphanumeric name of up to ten characters and
+press Enter to save the result. The result is stored as a JSON object containing
+the `name`, `score`, and completed `level`. Records are written to the path
+configured by `highscore_filename`, with `highscores.json` as the default.
+
+The records file is local to the game installation and acts as a small
+persistent record set that is sorted by score in descending order. The
+leaderboard keeps the ten highest entries and ranks them from 1 to 10. JSON was
+chosen because it is readable, easy to inspect, requires no database server or
+external service, and integrates naturally with Python's standard library. A
+simple top-ten JSON file is sufficient for this standalone Pygame project and
+keeps the highscore system independent of network availability and account
+management.
+
+This format has a few intentional trade-offs: scores belong to this machine
+and installation, names are display labels rather than authenticated users,
+and players may submit the same name multiple times. Invalid JSON is handled by
+recreating the records file from the current result, while missing files are
+created on the first submission.
 
 ## Project Management
 

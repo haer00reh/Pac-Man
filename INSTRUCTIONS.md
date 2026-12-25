@@ -28,6 +28,10 @@ The `config.json` file contains the game's configuration settings.
 You can edit this file to customize the game. Keep the JSON format valid when making changes, comments are allowed though.
 
 ## High Scores
-High scores are saved automatically and persist between game sessions.
+After winning or losing, enter a name containing up to ten letters, numbers,
+or spaces and press Enter to save the result. The leaderboard ranks the ten
+highest scores by score and stores results in the local JSON file selected by
+`highscore_filename` in `config.json` (default: `highscores.json`). Saved scores
+persist between game sessions.
 
 Enjoy the game!
