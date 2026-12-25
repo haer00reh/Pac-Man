@@ -148,7 +148,7 @@ class Game(BaseModel):
             print("Maze has no valid positions", file=sys.stderr)
             sys.exit(1)
 
-        self.state = GameState(lives=self.config.lives)
+        self.state = GameState(lives=self.config.lives, score=self.state.score)
         self.direction = Direction.NONE
         self.next_direction = Direction.NONE
         self.pacman_acc = 0.0
