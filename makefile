@@ -3,6 +3,9 @@ all:
 	@uv run python3 pac-man.py config.json
 	@$(MAKE) clean
 
+run:
+	@clear
+	@uv run python3 pac-man.py config.json
 
 clean:
 	@rm -rf srcs/__pycache* srcs/*/__pycache* .mypy_cache build dist
