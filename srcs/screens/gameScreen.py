@@ -5,6 +5,8 @@ from srcs.game import Game, Cheats
 import sys
 from srcs.game import Direction
 from srcs.config import GameResults
+from typing import Tuple
+from srcs.button import Button
 
 
 class GameScreen(Screen):
@@ -30,6 +32,15 @@ class GameScreen(Screen):
         self.drawer: Drawer = Drawer(self.game)
         py.display.set_caption(self.caption_text)
         self.timer: float = 0
+        self.pause_action: bool = False
+        self.menu_btn: Button = Button(
+            ((self.w * 1) // 3, (self.h // 2)),
+            "Menu".upper()
+        )
+        self.resume_btn: Button = Button(
+            ((self.w * 2) // 3, (self.h // 2)),
+            "resume".upper()
+        )
 
     def get_score(self) -> py.Surface:
         """Render the player's current score.
@@ -90,6 +101,9 @@ class GameScreen(Screen):
         Returns:
             None
         """
+        if (self.pause_action):
+            self.pause_screen(screen)
+            return
         screen.fill((0, 0, 0))
         self.drawer.draw_maze(screen)
         score = self.get_score()
@@ -116,6 +130,8 @@ class GameScreen(Screen):
         Returns:
             None
         """
+        if (self.pause_action):
+            return
         self.game.update(dt)
         if self.timer >= 0.12:
             self.timer = 0
@@ -164,6 +180,11 @@ class GameScreen(Screen):
             None
         """
         for e in events:
+            if self.pause_action and e.type == py.MOUSEBUTTONDOWN:
+                if self.resume_btn.clicked(e):
+                    self.pause_action = not self.pause_action
+                if self.menu_btn.clicked(e):
+                    self.next_screen = Screens.MENUSCREEN
             if e.type == py.KEYDOWN:
                 if e.key == py.K_LEFT:
                     self.game.set_direction(Direction.WEST)
@@ -183,3 +204,20 @@ class GameScreen(Screen):
                     self.toggle_cheat(Cheats.BACK_SKIP)
                 elif e.key == py.K_s:
                     self.toggle_cheat(Cheats.FRIGHTEN)
+                elif e.key == py.K_SPACE:
+                    self.pause_action = not self.pause_action
+
+    def pause_screen(self, sc: py.Surface):
+        w: int = 800
+        h: int = 400
+        center: Tuple[int, int] = (
+            (self.w // 2) - w // 2, (self.h // 2) - h // 2
+            )
+        py.draw.rect(sc, 'black', (*center, w, h))
+        self.menu_btn.draw(sc)
+        self.resume_btn.draw(sc)
+
+        self.menu_btn.hover(py.mouse.get_pos())
+        self.resume_btn.hover(py.mouse.get_pos())
+
+        py.display.flip()
