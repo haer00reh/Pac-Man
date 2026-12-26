@@ -168,7 +168,7 @@ class Game(BaseModel):
         else:
             spawn = self.closest_euclidean_valid()
         self.pacman_spawn = spawn
-        self.state.pacman = Pacman(x=spawn[0], y=spawn[1], state="alive")
+        self.state.pacman = Pacman(x=spawn[0], y=spawn[1], state="alive", prev_x=spawn[0], prev_y=spawn[1])
 
         if not all(corner in self.valid_set for corner in corners):
             print(f"{RED}Invalid corner positions", file=sys.stderr)
@@ -278,6 +278,7 @@ class Game(BaseModel):
         pacman = self.state.pacman
         if pacman is not None:
             pacman.x, pacman.y = self.pacman_spawn
+            pacman.prev_x, pacman.prev_y = self.pacman_spawn
         if pacman is not None:
             pacman.direction = (0, 0)
         self.direction = Direction.NONE
@@ -434,7 +435,7 @@ class Game(BaseModel):
         if self.cheats[Cheats.FRIGHTEN]:
             self.frighten_ghosts()
             self.cheats[Cheats.FRIGHTEN] = False
-        print(f"GHOST_STEP: {GHOST_STEP}, DEF_GHOST_STEP: {DEF_GHOST_STEP}")
+
         self.update_visuals()
         if not self.cheats[Cheats.FREEZE_GHOSTS]:
             self.update_ghost_visuals()
