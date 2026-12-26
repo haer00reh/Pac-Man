@@ -12,6 +12,7 @@ from typing import List, Tuple, Dict
 FULL_WALL = 15
 PACMAN_STEP = 0.3
 GHOST_STEP = 0.6
+DEF_GHOST_STEP = 0.6
 FRIGHTENED_TIME = 8.0
 
 DIRECTIONS: Dict[str, Tuple[int, int, int, int]] = {
@@ -153,7 +154,6 @@ class Game(BaseModel):
         self.next_direction = Direction.NONE
         self.pacman_acc = 0.0
         self.ghost_acc = 0.0
-
         width = len(self.maze[0])
         height = len(self.maze)
         center = (width // 2, height // 2)
@@ -178,7 +178,7 @@ class Game(BaseModel):
             self.state.ghosts.append(ghost_cls(
                 x=cx, start_x=cx, y=cy, start_y=cy, state="alive",
                 score=self.config.point_per_ghost, pacman=self.state.pacman,
-                visual_x=cx, visual_y=cy
+                visual_x=cx, visual_y=cy, prev_x=cx, prev_y=cy
             ))
             self.state.super_pacgums.append(SuperPacGum(
                 x=cx, y=cy, eaten=False, score=self.config.point_per_sgum,
@@ -269,7 +269,7 @@ class Game(BaseModel):
     def eat_ghost(self, ghost: Ghost) -> None:
         """Award a ghost's score and respawn it at its start position."""
         self.state.score += ghost.score
-        self.state.frozen_timer = 4.0
+        self.state.frozen_timer = 8.0
         ghost.frozen = True
         ghost.respawn()
 
@@ -316,10 +316,14 @@ class Game(BaseModel):
 
     def frighten_ghosts(self) -> None:
         """Make ghosts edible and start the frightened timer."""
+        if self.state.frightened_timer > 0:
+            return
         self.state.frightened_timer = FRIGHTENED_TIME
         for ghost in self.state.ghosts:
             ghost.edible = True
             ghost.state = "vulnerable"
+            global GHOST_STEP
+            GHOST_STEP += 0.2
 
     def check_gums_collisions(self) -> None:
         """Collect Pac-Gums and Super Pac-Gums at Pac-Man's position."""
@@ -343,7 +347,7 @@ class Game(BaseModel):
 
     def update_frightened(self, delta_time: float) -> None:
         """Reduce the frightened timer and restore ghost states at expiry."""
-        if self.state.frightened_timer <= 0:
+        if self.state.frightened_timer < 0:
             return
         self.state.frightened_timer -= delta_time
         if self.state.frightened_timer <= 0:
@@ -352,6 +356,8 @@ class Game(BaseModel):
                 if ghost.edible:
                     ghost.edible = False
                     ghost.state = "alive"
+                    global GHOST_STEP
+                    GHOST_STEP = DEF_GHOST_STEP
 
     def update_frozen(self, delta_time: float) -> None:
         "updates the frozen timer when a ghost has just been eaten"
@@ -376,6 +382,9 @@ class Game(BaseModel):
     def previous_level(self) -> None:
         """Load the previous level or keep the current level at level zero."""
         if self.level_index > 0:
+            global GHOST_STEP, DEF_GHOST_STEP
+            GHOST_STEP += 0.1
+            DEF_GHOST_STEP += 0.1
             self.load_level(self.level_index - 1)
         self.level_completed = True
 
@@ -385,6 +394,10 @@ class Game(BaseModel):
         if next_index >= len(self.config.data.get("level", [])):
             self.status = "won"
         else:
+            global GHOST_STEP, DEF_GHOST_STEP
+            if GHOST_STEP > 0.2:
+                GHOST_STEP -= 0.1
+                DEF_GHOST_STEP -= 0.1
             self.load_level(next_index)
         self.level_completed = True
 

@@ -3,8 +3,8 @@
     "highscore_filename": "highscores.json",
 
     # Game settings
-    "lives": 30,
-    "level_max_time": 90,
+    "lives": 12,
+    "level_max_time": 900,
 
     # Scoring
     "pacgum": 41,
