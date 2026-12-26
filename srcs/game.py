@@ -383,8 +383,8 @@ class Game(BaseModel):
         """Load the previous level or keep the current level at level zero."""
         if self.level_index > 0:
             global GHOST_STEP, DEF_GHOST_STEP
-            GHOST_STEP += 0.1
             DEF_GHOST_STEP += 0.1
+            GHOST_STEP = DEF_GHOST_STEP
             self.load_level(self.level_index - 1)
         self.level_completed = True
 
@@ -396,8 +396,8 @@ class Game(BaseModel):
         else:
             global GHOST_STEP, DEF_GHOST_STEP
             if GHOST_STEP > 0.2:
-                GHOST_STEP -= 0.1
                 DEF_GHOST_STEP -= 0.1
+                GHOST_STEP = DEF_GHOST_STEP
             self.load_level(next_index)
         self.level_completed = True
 
@@ -434,7 +434,7 @@ class Game(BaseModel):
         if self.cheats[Cheats.FRIGHTEN]:
             self.frighten_ghosts()
             self.cheats[Cheats.FRIGHTEN] = False
-
+        print(f"GHOST_STEP: {GHOST_STEP}, DEF_GHOST_STEP: {DEF_GHOST_STEP}")
         self.update_visuals()
         if not self.cheats[Cheats.FREEZE_GHOSTS]:
             self.update_ghost_visuals()
