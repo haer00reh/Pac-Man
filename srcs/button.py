@@ -68,6 +68,6 @@ class Button:
             otherwise False.
         """
         return (
-            "mouse_left" in e.just_pressed
+            e.pressed("mouse_left")
             and self.collidepoint(*e.mouse_pos)
         )

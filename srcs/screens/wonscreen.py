@@ -8,6 +8,8 @@ from typing import List, Dict
 import sys
 from typing import Tuple
 from srcs.error import Error
+from srcs.event_handler import InputState
+from srcs.implementation import Box
 
 
 class WonScreen(Screen):
@@ -20,23 +22,18 @@ class WonScreen(Screen):
         """
         self.next_screen: Screens = Screens.NONE
         self.caption_text: str = "Winner Screen"
-        self.width: int
-        self.height: int
-        self.width, self.height = py.display.get_window_size()
-        game_over_img = py.image.load("assets/won_bg.jpeg").convert()
-        self.background: py.Surface = py.transform.scale(
-            game_over_img, (self.width, self.height))
+        self.width: int = w
+        self.height: int = h
+        self.background = py.image.load("assets/won_bg_last.jpeg").convert()
         box_width = 610
         box_height = 80
-        self.text_box_rect: py.Rect = py.Rect(
-            (self.width // 2) - (box_width // 2),
-            (self.height // 2) - (box_height // 2) - 90,
-            box_width, box_height
-        )
-        self.box_color: py.Color = py.Color("#373A3DFF")
-        self.input_text: str = ''
-        self.results: GameResults = GameResults._getinstance()
+        self.box_color: Tuple[int, int, int] = (23, 34, 62)
+        self.input_text: str = ""
+        self.results: GameResults = GameResults(2, 2)
         self.quit: bool = False
+        self.box: Box = Box(
+            (self.width // 2, self.height // 2 - 70),
+            box_width, box_height, self.box_color)
 
     def draw(self, screen: py.Surface) -> None:
         """Render the victory screen and its interface elements.
@@ -52,13 +49,12 @@ class WonScreen(Screen):
         """
         py.display.set_caption(self.caption_text)
         screen.blit(self.background, (0, 0))
-        py.draw.rect(
-            screen, self.box_color, self.text_box_rect, border_radius=6)
+        self.box.draw(screen)
 
         text_surface: py.Surface = Font.CUSTOM(size=60).render(
             self.input_text, True, 'white')
         text_rect: py.Rect = text_surface.get_rect()
-        text_rect.center = self.text_box_rect.center
+        text_rect.center = self.box.center
         screen.blit(text_surface, text_rect)
         screen.blit(*self.get_message())
         screen.blit(*self.get_info())
@@ -77,7 +73,7 @@ class WonScreen(Screen):
         """
         pass
 
-    def event_handler(self, events: List[py.event.Event]) -> None:
+    def event_handler(self, e: InputState) -> None:
         """Handle keyboard events for player name input and score submission.
 
         Processes character input, backspace, and Enter key events. Submits the
@@ -89,20 +85,19 @@ class WonScreen(Screen):
         Returns:
             None
         """
-        for e in events:
-            if e.type == py.KEYDOWN:
-                if e.key == py.K_RETURN:
-                    if len(self.input_text) != 0:
-                        self.save_record()
-                        self.next_screen = Screens.LEADERBOARDSCREEN
-                if e.key == py.K_BACKSPACE:
-                    self.input_text = self.input_text[:-1]
-                elif len(self.input_text) >= 10:
-                    continue
-                else:
-                    self.input_text += (e.unicode
-                                        if self.valid_name(e.unicode)
-                                        else '')
+        if e.pressed("return"):
+            if len(self.input_text) != 0:
+                self.save_record()
+                self.next_screen = Screens.LEADERBOARDSCREEN
+        if e.pressed("backspace"):
+            self.input_text = self.input_text[:-1]
+        if len(e.unicode) > 0:
+            if len(self.input_text) >= 10:
+                pass
+            else:
+                self.input_text += (e.unicode
+                                    if self.valid_name(e.unicode)
+                                    else '')
 
     def valid_name(self, s: str) -> bool:
         """Check whether a character is valid for a player name.
@@ -115,11 +110,7 @@ class WonScreen(Screen):
         Returns:
             True if the character is alphanumeric or a space, otherwise False.
         """
-        if s in ' ':
-            return True
-        if not s.isalnum():
-            return False
-        return True
+        return bool(s in ' ' or s.isalnum())
 
     def get_message(self) -> Tuple[py.Surface, py.Rect]:
         """Render the instruction message displayed on the victory screen.

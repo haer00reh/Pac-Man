@@ -40,7 +40,7 @@ class GUI:
         self.running: bool = True
         self.current_screen: (
             MenuScreen | GameOverScreen | LeaderboardScreen
-            | GameScreen | WonScreen | InstructionScreen) = GameScreen(
+            | GameScreen | WonScreen | InstructionScreen) = WonScreen(
                 self.width, self.height)
         self.quit_message: py.Surface = py.image.load("assets/quite.png")
         self.quit: bool = False

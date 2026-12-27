@@ -14,6 +14,7 @@ class InputState:
     def begin_frame(self) -> None:
         self.just_pressed.clear()
         self.just_released.clear()
+        self.unicode = ""
 
     def on_key(self, action: str, pressed: bool) -> None:
         if pressed:
@@ -37,6 +38,9 @@ class InputState:
     def on_close(self) -> None:
         self.close_requested = True
 
+    def pressed(self, action: str) -> bool:
+        return bool(action in self.just_pressed)
+
 
 KEY_TO_ACTION = {
     py.K_q: "quit",
@@ -45,7 +49,14 @@ KEY_TO_ACTION = {
     py.K_UP: "up",
     py.K_DOWN: "down",
     py.MOUSEBUTTONDOWN: "mouse_left",
-    py.K_SPACE: "space"
+    py.K_SPACE: "space",
+    py.K_n: "n",
+    py.K_b: "b",
+    py.K_f: "f",
+    py.K_s: "s",
+    py.K_i: "i",
+    py.K_RETURN: "return",
+    py.K_BACKSPACE: "backspace"
 
 }
 

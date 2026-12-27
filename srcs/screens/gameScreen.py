@@ -8,28 +8,7 @@ from srcs.config import GameResults
 from typing import Tuple
 from srcs.button import Button
 from srcs.event_handler import InputState
-
-
-class Box:
-    def __init__(
-        self,
-        center: tuple[int, int],
-        w: int,
-        h: int,
-        color: tuple[int, int, int] = (0, 0, 0),
-    ) -> None:
-        self.center = center
-        self.w = w
-        self.h = h
-        self.top_left = (center[0] - w // 2, center[1] - h // 2)
-
-        self.img = py.Surface((w, h))
-        pixels = py.surfarray.pixels3d(self.img)  # (w, h, 3)
-        pixels[:, :] = color
-        del pixels  # release surface lock before blitting
-
-    def draw(self, screen: py.Surface) -> None:
-        screen.blit(self.img, self.top_left)
+from srcs.implementation import Box
 
 
 class GameScreen(Screen):
@@ -189,47 +168,43 @@ class GameScreen(Screen):
         if self.game.cheats_enabled:
             self.game.cheats[cheat] = not self.game.cheats[cheat]
 
-    def event_handler(self, events: InputState) -> None:
-    #     """Handle keyboard events during gameplay.
+    def event_handler(self, e: InputState) -> None:
+        """Handle keyboard events during gameplay.
 
-    #     Maps directional keys to player movement and designated keys to
-    #     gameplay cheat options.
+        Maps directional keys to player movement and designated keys to
+        gameplay cheat options.
 
-    #     Args:
-    #         events: List of Pygame events to process.
+        Args:
+            events: List of Pygame events to process.
 
-    #     Returns:
-    #         None
-    #     """
-        if "space" in events.just_pressed:
+        Returns:
+            None
+        """
+        if e.pressed("space"):
             self.pause_action = not self.pause_action
-    #     for e in events:
+        elif e.pressed("left"):
+            self.game.set_direction(Direction.WEST)
+        elif e.pressed("right"):
+            self.game.set_direction(Direction.EAST)
+        elif e.pressed("up"):
+            self.game.set_direction(Direction.NORTH)
+        elif e.pressed("down"):
+            self.game.set_direction(Direction.SOUTH)
+        elif e.pressed("n"):
+            self.toggle_cheat(Cheats.SKIP_LEVEL)
+        elif e.pressed("i"):
+            self.toggle_cheat(Cheats.INVINCIBLE)
+        elif e.pressed("f"):
+            self.toggle_cheat(Cheats.FREEZE_GHOSTS)
+        elif e.pressed("b"):
+            self.toggle_cheat(Cheats.BACK_SKIP)
+        elif e.pressed("s"):
+            self.toggle_cheat(Cheats.FRIGHTEN)
     #         if self.pause_action and e.type == py.MOUSEBUTTONDOWN:
     #             if self.resume_btn.clicked(e):
     #                 self.pause_action = not self.pause_action
     #             if self.menu_btn.clicked(e):
     #                 self.next_screen = Screens.MENUSCREEN
-    #         if e.type == py.KEYDOWN:
-    #             if e.key == py.K_LEFT:
-    #                 self.game.set_direction(Direction.WEST)
-    #             elif e.key == py.K_RIGHT:
-    #                 self.game.set_direction(Direction.EAST)
-    #             elif e.key == py.K_UP:
-    #                 self.game.set_direction(Direction.NORTH)
-    #             elif e.key == py.K_DOWN:
-    #                 self.game.set_direction(Direction.SOUTH)
-    #             elif e.key == py.K_n:
-    #                 self.toggle_cheat(Cheats.SKIP_LEVEL)
-    #             elif e.key == py.K_i:
-    #                 self.toggle_cheat(Cheats.INVINCIBLE)
-    #             elif e.key == py.K_f:
-    #                 self.toggle_cheat(Cheats.FREEZE_GHOSTS)
-    #             elif e.key == py.K_b:
-    #                 self.toggle_cheat(Cheats.BACK_SKIP)
-    #             elif e.key == py.K_s:
-    #                 self.toggle_cheat(Cheats.FRIGHTEN)
-    #             elif e.key == py.K_SPACE:
-    #                 self.pause_action = not self.pause_action
 
     def pause_screen(self, sc: py.Surface):
         w: int = 800
@@ -241,5 +216,3 @@ class GameScreen(Screen):
         # self.resume_btn.draw(sc)
 
         py.display.flip()
-
-

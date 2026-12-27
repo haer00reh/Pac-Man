@@ -5,6 +5,7 @@ from srcs.game import Game
 import sys
 import json
 from srcs.error import Error
+from srcs.event_handler import InputState
 
 
 class LeaderboardScreen(Screen):
@@ -18,12 +19,11 @@ class LeaderboardScreen(Screen):
         file.
         """
         self.next_screen: Screens = Screens.NONE
-        self.width: int
-        self.height: int
-        self.width, self.height = py.display.get_window_size()
+        self.width: int = w
+        self.height: int = h
         self.caption_text: str = "Leaderboard Screen"
-        img: py.Surface = py.image.load('assets/leaderboard_bg.jpeg')
-        self.bg = py.transform.scale(img, (self.width, self.height))
+        self.background: py.Surface = py.image.load(
+            'assets/leaderboard_bg_last.jpeg')
         self.quit = False
         self.leaderboard: List[Dict[str, str | int]] = []
         self.file_not_found: bool = True
@@ -81,7 +81,7 @@ class LeaderboardScreen(Screen):
             None
         """
         py.display.set_caption(self.caption_text)
-        screen.blit(self.bg, (0, 0))
+        screen.blit(self.background, (0, 0))
         if not self.file_not_found:
             for i, ele in enumerate(self.leaderboard):
                 screen.blit(*self.format_record(ele, i))
@@ -135,7 +135,7 @@ class LeaderboardScreen(Screen):
         """
         pass
 
-    def event_handler(self, events: List[py.event.Event]) -> None:
+    def event_handler(self, e: InputState) -> None:
         """Handle keyboard events on the leaderboard screen.
 
         Listens for the Space key to return to the main menu.
@@ -146,7 +146,5 @@ class LeaderboardScreen(Screen):
         Returns:
             None
         """
-        for e in events:
-            if e.type == py.KEYDOWN:
-                if e.key == py.K_SPACE:
-                    self.next_screen = Screens.MENUSCREEN
+        if e.pressed("space"):
+            self.next_screen = Screens.MENUSCREEN
