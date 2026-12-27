@@ -6,11 +6,12 @@ import json
 from json import JSONDecodeError
 from pathlib import Path
 from srcs.error import Error
+from srcs.event_handler import InputState, KEY_TO_ACTION
 
 
 class GameOverScreen(Screen):
     """Represent the game-over screen and handle player score submission."""
-    def __init__(self) -> None:
+    def __init__(self, w: int, h: int) -> None:
         """
         Initialize the game-over screen.
 
@@ -72,7 +73,7 @@ class GameOverScreen(Screen):
         """
         pass
 
-    def event_handler(self, events: List[py.event.Event]) -> None:
+    def event_handler(self, events: InputState) -> None:
         """Handle keyboard events for player name input and score submission.
 
         Processes character input, backspace, and Enter key events. Submits the
@@ -84,20 +85,18 @@ class GameOverScreen(Screen):
         Returns:
             None
         """
-        for e in events:
-            if e.type == py.KEYDOWN:
-                if e.key == py.K_RETURN:
-                    if len(self.input_text) != 0:
-                        self.save_record()
-                        self.next_screen = Screens.LEADERBOARDSCREEN
-                if e.key == py.K_BACKSPACE:
-                    self.input_text = self.input_text[:-1]
-                elif len(self.input_text) >= 10:
-                    continue
-                else:
-                    self.input_text += (e.unicode
-                                        if self.valid_name(e.unicode)
-                                        else '')
+        if KEY_TO_ACTION[py.K_RETURN] in events.held:
+            if len(self.input_text) != 0:
+                self.save_record()
+                self.next_screen = Screens.LEADERBOARDSCREEN
+        if KEY_TO_ACTION[py.K_BACKSPACE] in events.held:
+            self.input_text = self.input_text[:-1]
+        elif len(self.input_text) >= 10:
+            pass
+        else:
+            self.input_text += (events.unicode
+                                if self.valid_name(events.unicode)
+                                else '')
 
     def valid_name(self, s: str) -> bool:
         """Check whether a character is valid for a player name.

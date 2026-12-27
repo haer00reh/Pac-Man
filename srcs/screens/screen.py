@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from enum import Enum
 import pygame as py
-from typing import List
+from srcs.event_handler import InputState
 
 
 class Colors(Enum):
@@ -107,7 +107,7 @@ class Screen(ABC):
         pass
 
     @abstractmethod
-    def event_handler(self, events: List[py.event.Event]) -> None:
+    def event_handler(self, events: InputState) -> None:
         """Process events received by the screen.
 
         Args:

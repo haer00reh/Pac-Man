@@ -10,7 +10,7 @@ from srcs.error import Error
 class LeaderboardScreen(Screen):
     """Display the leaderboard and handle navigation back to the main menu."""
 
-    def __init__(self) -> None:
+    def __init__(self, w: int, h: int) -> None:
         """Initialize the leaderboard screen.
 
         Sets up the background, screen dimensions, leaderboard data, and

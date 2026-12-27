@@ -30,3 +30,8 @@ lint:
 	mypy . --warn-return-any \
 	--warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs \
 	--check-untyped-defs
+
+test:
+	uv run python3 test.py
+
+re: clean all

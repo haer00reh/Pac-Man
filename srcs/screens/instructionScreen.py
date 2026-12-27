@@ -6,7 +6,7 @@ from typing import List
 
 class InstructionScreen(Screen):
     """Manage the instructions screen and its navigation buttons."""
-    def __init__(self) -> None:
+    def __init__(self, w: int, h: int) -> None:
         """Initialize the Instructions screen drawer+
 
         Sets up the screen dimensions, heading image, and navigation buttons

@@ -12,7 +12,7 @@ from srcs.error import Error
 
 class WonScreen(Screen):
     """Manage the victory screen and handle player score submission."""
-    def __init__(self) -> None:
+    def __init__(self, w: int, h: int) -> None:
         """Initialize the victory screen.
 
         Sets up the background, screen dimensions, player name input box,
