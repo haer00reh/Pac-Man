@@ -6,7 +6,8 @@ import json
 from json import JSONDecodeError
 from pathlib import Path
 from srcs.error import Error
-from srcs.event_handler import InputState, KEY_TO_ACTION
+from srcs.event_handler import InputState
+from srcs.implementation import Box
 
 
 class GameOverScreen(Screen):
@@ -18,23 +19,21 @@ class GameOverScreen(Screen):
         Sets up the background, input box, game results, and screen state.
         """
         self.next_screen: Screens = Screens.NONE
-        self.width: int
-        self.height: int
-        self.width, self.height = py.display.get_window_size()
+        self.width: int = w
+        self.height: int = h
         self.caption_text: str = "Game Screen"
-        game_over_img: py.Surface = py.image.load(
-            "assets/game_over_bg.jpeg").convert()
-        self.background: py.Surface = py.transform.scale(
-            game_over_img, (self.width, self.height))
+        self.background: py.Surface = py.image.load(
+            "assets/game_over_bg.jpeg")
         self.results: GameResults = GameResults._getinstance()
-        box_width = 610
-        box_height = 80
-        self.text_box_rect: py.Rect = py.Rect(
-            (self.width // 2) - (box_width // 2),
-            (self.height // 2) - (box_height // 2) + 250,
-            box_width, box_height
+        box_width: int = 610
+        box_height: int = 80
+        box_color: Tuple[int, int, int] = (23, 34, 62)
+        self.box: Box = Box(
+            (self.width // 2, self.height // 2),
+            box_width,
+            box_height,
+            box_color
         )
-        self.box_color: py.Color = py.Color("#373A3DFF")
         self.input_text: str = ''
         self.quit: bool = False
         py.display.set_caption(self.caption_text)
@@ -49,14 +48,13 @@ class GameOverScreen(Screen):
             None
         """
         screen.blit(self.background, (0, 0))
-        py.draw.rect(
-            screen, self.box_color, self.text_box_rect, border_radius=6)
+        self.box.draw(screen)
 
         text_surface: py.Surface = Font.CUSTOM(size=60).render(
             self.input_text, True, 'white')
 
         text_rect: py.Rect = text_surface.get_rect()
-        text_rect.center = self.text_box_rect.center
+        text_rect.center = self.box.center
         screen.blit(text_surface, text_rect)
         screen.blit(*self.get_message())
         screen.blit(*self.get_info())
@@ -73,7 +71,7 @@ class GameOverScreen(Screen):
         """
         pass
 
-    def event_handler(self, events: InputState) -> None:
+    def event_handler(self, e: InputState) -> None:
         """Handle keyboard events for player name input and score submission.
 
         Processes character input, backspace, and Enter key events. Submits the
@@ -85,18 +83,19 @@ class GameOverScreen(Screen):
         Returns:
             None
         """
-        if KEY_TO_ACTION[py.K_RETURN] in events.held:
+        if e.pressed("return"):
             if len(self.input_text) != 0:
                 self.save_record()
                 self.next_screen = Screens.LEADERBOARDSCREEN
-        if KEY_TO_ACTION[py.K_BACKSPACE] in events.held:
+        if e.pressed("backspace"):
             self.input_text = self.input_text[:-1]
-        elif len(self.input_text) >= 10:
-            pass
-        else:
-            self.input_text += (events.unicode
-                                if self.valid_name(events.unicode)
-                                else '')
+        if len(e.unicode) > 0:
+            if len(self.input_text) >= 10:
+                pass
+            else:
+                self.input_text += (e.unicode
+                                    if self.valid_name(e.unicode)
+                                    else '')
 
     def valid_name(self, s: str) -> bool:
         """Check whether a character is valid for a player name.

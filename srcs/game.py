@@ -168,7 +168,8 @@ class Game(BaseModel):
         else:
             spawn = self.closest_euclidean_valid()
         self.pacman_spawn = spawn
-        self.state.pacman = Pacman(x=spawn[0], y=spawn[1], state="alive", prev_x=spawn[0], prev_y=spawn[1])
+        self.state.pacman = Pacman(x=spawn[0], y=spawn[1], state="alive",
+                                   prev_x=spawn[0], prev_y=spawn[1])
 
         if not all(corner in self.valid_set for corner in corners):
             print(f"{RED}Invalid corner positions", file=sys.stderr)

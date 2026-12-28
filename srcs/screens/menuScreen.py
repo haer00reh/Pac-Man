@@ -1,7 +1,7 @@
 from srcs.screens.screen import Screen, Screens
 import pygame as py
 from srcs.button import Button
-from srcs.event_handler import KEY_TO_ACTION, InputState
+from srcs.event_handler import InputState
 
 
 class MenuScreen(Screen):
@@ -18,11 +18,23 @@ class MenuScreen(Screen):
         self.width: int = w
         self.height: int = h
         self.image: py.Surface = py.image.load(
-            "assets/pacman_heading_last.png")
+            "assets/pacman_heading.png")
         self.quit: bool = False
         self.start_btn: Button = Button(
             (self.width // 2, (self.height // 2) - 50),
-            py.image.load("assets/start_btn_last.png")
+            py.image.load("assets/start_btn.png")
+        )
+        self.leaderboard_btn: Button = Button(
+            (self.width // 2, (self.height // 2) + 30),
+            py.image.load("assets/leaderboard_btn.png")
+        )
+        self.help_btn: Button = Button(
+            (self.width // 2, (self.height // 2) + 120),
+            py.image.load("assets/help_btn.png")
+        )
+        self.exit_btn: Button = Button(
+            (self.width // 2, (self.height // 2) + 220),
+            py.image.load("assets/exit_btn.png")
         )
         py.display.set_caption(self.caption_text)
 
@@ -41,7 +53,9 @@ class MenuScreen(Screen):
         screen.fill("black")
         screen.blit(self.image, ((self.width // 2) - (1000 // 2), 100))
         self.start_btn.draw(screen)
-        # self.exit_btn.draw(screen)
+        self.leaderboard_btn.draw(screen)
+        self.help_btn.draw(screen)
+        self.exit_btn.draw(screen)
 
     def update(self, dt: float, surface: py.Surface) -> None:
         """Update the main menu screen state.
@@ -73,7 +87,9 @@ class MenuScreen(Screen):
         #     self.quit = True
         if self.start_btn.clicked(events):
             self.next_screen = Screens.GAMESCREEN
-        # if self.leaderboard_btn.clicked(events):
-        #     self.next_screen = Screens.LEADERBOARDSCREEN
-        # if self.instruction_btn.clicked(events):
-        #     self.next_screen = Screens.INSTRUCTIONSCREEN
+        if self.leaderboard_btn.clicked(events):
+            self.next_screen = Screens.LEADERBOARDSCREEN
+        if self.help_btn.clicked(events):
+            self.next_screen = Screens.INSTRUCTIONSCREEN
+        if self.exit_btn.clicked(events):
+            self.quit = True

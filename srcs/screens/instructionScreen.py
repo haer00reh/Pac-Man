@@ -2,6 +2,7 @@ from srcs.screens.screen import Screen, Screens
 from srcs.screens.screen import Font
 import pygame as py
 from typing import List
+from srcs.event_handler import InputState
 
 
 class InstructionScreen(Screen):
@@ -93,7 +94,7 @@ class InstructionScreen(Screen):
         """
         pass
 
-    def event_handler(self, events: list[py.event.Event]) -> None:
+    def event_handler(self, e: InputState) -> None:
         """Handle events on screen.
 
         Args:
@@ -102,10 +103,8 @@ class InstructionScreen(Screen):
         Returns:
             None
         """
-        for e in events:
-            if e.type == py.KEYDOWN:
-                if e.key == py.K_SPACE:
-                    self.next_screen = Screens.MENUSCREEN
+        if e.pressed('space'):
+            self.next_screen = Screens.MENUSCREEN
 
     def get_game_instructions(self, sc: py.Surface) -> None:
         """ get and draw gameplay instructions

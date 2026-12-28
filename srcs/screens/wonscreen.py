@@ -24,12 +24,12 @@ class WonScreen(Screen):
         self.caption_text: str = "Winner Screen"
         self.width: int = w
         self.height: int = h
-        self.background = py.image.load("assets/won_bg_last.jpeg").convert()
-        box_width = 610
-        box_height = 80
+        self.background = py.image.load("assets/won_bg.jpeg")
+        box_width: int = 610
+        box_height: int = 80
         self.box_color: Tuple[int, int, int] = (23, 34, 62)
         self.input_text: str = ""
-        self.results: GameResults = GameResults(2, 2)
+        self.results: GameResults = GameResults._getinstance()
         self.quit: bool = False
         self.box: Box = Box(
             (self.width // 2, self.height // 2 - 70),

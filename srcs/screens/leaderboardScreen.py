@@ -23,7 +23,7 @@ class LeaderboardScreen(Screen):
         self.height: int = h
         self.caption_text: str = "Leaderboard Screen"
         self.background: py.Surface = py.image.load(
-            'assets/leaderboard_bg_last.jpeg')
+            'assets/leaderboard_bg.jpeg')
         self.quit = False
         self.leaderboard: List[Dict[str, str | int]] = []
         self.file_not_found: bool = True

@@ -35,12 +35,13 @@ class GUI:
 
         self.width: int = 1300
         self.height: int = 900
-        self.screen: py.Surface = py.display.set_mode((self.width, self.height))
+        self.screen: py.Surface = py.display.set_mode(
+            (self.width, self.height))
 
         self.running: bool = True
         self.current_screen: (
             MenuScreen | GameOverScreen | LeaderboardScreen
-            | GameScreen | WonScreen | InstructionScreen) = WonScreen(
+            | GameScreen | WonScreen | InstructionScreen) = MenuScreen(
                 self.width, self.height)
         self.quit_message: py.Surface = py.image.load("assets/quite.png")
         self.quit: bool = False
