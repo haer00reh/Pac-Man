@@ -7,7 +7,7 @@ from srcs.screens.leaderboardScreen import LeaderboardScreen
 from srcs.screens.wonscreen import WonScreen
 from srcs.screens.instructionScreen import InstructionScreen
 from typing import Any
-from srcs.event_handler import poll_events, InputState, KEY_TO_ACTION
+from srcs.event_handler import poll_events, InputState
 import time
 
 
@@ -43,13 +43,11 @@ class GUI:
             MenuScreen | GameOverScreen | LeaderboardScreen
             | GameScreen | WonScreen | InstructionScreen) = MenuScreen(
                 self.width, self.height)
-        self.quit_message: py.Surface = py.image.load("assets/quite.png")
         self.quit: bool = False
         self.events: InputState = InputState()
 
-    def close_request(self):
-        if (self.events.close_requested
-                or KEY_TO_ACTION[py.K_q] in self.events.held):
+    def close_request(self) -> None:
+        if (self.events.close_requested):
             self.quit = True
 
     def render(self) -> None:
@@ -86,8 +84,6 @@ class GUI:
                     self.current_screen = InstructionScreen(*args)
                 next_screen = Screens.NONE
 
-            self.screen.blit(
-                self.quit_message, (self.width - 200, self.height - 60))
             if (self.current_screen.quit or self.quit):
                 break
 

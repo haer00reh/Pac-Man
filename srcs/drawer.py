@@ -34,18 +34,19 @@ class Drawer:
         Returns:
             None
         """
-        self.game = game
-        self.maze = game.maze
-        self.maze_width = game.size[0]
-        self.maze_height = game.size[1]
-        self.blinky_img = py.image.load("assets/blinky.png")
-        self.pinky_img = py.image.load("assets/pinky.png")
-        self.inky_img = py.image.load("assets/inky.png")
-        self.clyde_img = py.image.load("assets/clyde.png")
-        self.pacman_open_mouth = py.image.load('assets/pacman_open_mouth.png')
-        self.pacman_close_mouth = py.image.load(
+        self.game: Game = game
+        self.maze: List[List[int]] = game.maze
+        self.maze_width: int = game.size[0]
+        self.maze_height: int = game.size[1]
+        self.blinky_img: py.Surface = py.image.load("assets/blinky.png")
+        self.pinky_img: py.Surface = py.image.load("assets/pinky.png")
+        self.inky_img: py.Surface = py.image.load("assets/inky.png")
+        self.clyde_img: py.Surface = py.image.load("assets/clyde.png")
+        self.pacman_open_mouth: py.Surface = py.image.load(
+            'assets/pacman_open_mouth.png')
+        self.pacman_close_mouth: py.Surface = py.image.load(
             'assets/pacman_closed_mouth.png')
-        self.feared_img = py.image.load("assets/feared_ghost.png")
+        self.feared_img: py.Surface = py.image.load("assets/feared_ghost.png")
         self.togle: int = 1
         self.timer: float = 0
         self.pacman: py.Surface = self.get_pacman_image(
@@ -72,23 +73,23 @@ class Drawer:
 
     def is_42_cell(self, x: int, y: int) -> bool:
         """Return True if cell (x, y) belongs to the centered '42' pattern."""
-        grid = self.maze
-        width = self.maze_width
-        height = self.maze_height
+        grid: List[List[int]] = self.maze
+        width: int = self.maze_width
+        height: int = self.maze_height
 
         if not (0 <= y < height and 0 <= x < width):
             return False
 
-        tmpl_h = len(FORTY_TWO_TEMPLATE)
-        tmpl_w = len(FORTY_TWO_TEMPLATE[0])
+        tmpl_h: int = len(FORTY_TWO_TEMPLATE)
+        tmpl_w: int = len(FORTY_TWO_TEMPLATE[0])
         if height < tmpl_h * 2 or width < tmpl_w * 2:
             return False
 
-        posx = (width - tmpl_w) // 2
-        posy = (height - tmpl_h) // 2
+        posx: int = (width - tmpl_w) // 2
+        posy: int = (height - tmpl_h) // 2
 
-        tx = x - posx
-        ty = y - posy
+        tx: int = x - posx
+        ty: int = y - posy
         if 0 <= ty < tmpl_h and 0 <= tx < tmpl_w:
             return FORTY_TWO_TEMPLATE[ty][tx] == 1 and grid[y][x] == 15
 
@@ -186,41 +187,42 @@ class Drawer:
         Returns:
             None
         """
-        grid = self.maze
-        width = self.maze_width
-        height = self.maze_height
+        grid: List[List[int]] = self.maze
+        width: int = self.maze_width
+        height: int = self.maze_height
         if width <= 0 or height <= 0:
             return
-
+        surf_h: int
+        surf_w: int
         surf_w, surf_h = surface.get_size()
-        avail_w = max(1, surf_w - 2 * side_margin)
-        avail_h = max(1, surf_h - top_margin - bottom_margin)
+        avail_w: int = max(1, surf_w - 2 * side_margin)
+        avail_h: int = max(1, surf_h - top_margin - bottom_margin)
 
         if cell_size is None:
-            fit_size = min(avail_w // width, avail_h // height)
+            fit_size: int = min(avail_w // width, avail_h // height)
             cell_size = max(min_cell_size, min(max_cell_size, fit_size))
 
-        maze_w = width * cell_size
-        maze_h = height * cell_size
+        maze_w: int = width * cell_size
+        maze_h: int = height * cell_size
 
-        offset_x = (surf_w - maze_w) // 2
-        offset_y = top_margin + (avail_h - maze_h) // 2
+        offset_x: int = (surf_w - maze_w) // 2
+        offset_y: int = top_margin + (avail_h - maze_h) // 2
 
         forty_two_cells: list[tuple[int, int, int, int, int, int]] = []
 
         # Pass 1: Draw all non-42 walls
         for y in range(height):
             for x in range(width):
-                x1 = offset_x + x * cell_size
-                y1 = offset_y + y * cell_size
-                x2 = x1 + cell_size
-                y2 = y1 + cell_size
+                x1: int = offset_x + x * cell_size
+                y1: int = offset_y + y * cell_size
+                x2: int = x1 + cell_size
+                y2: int = y1 + cell_size
 
                 if self.is_42_cell(x, y):
                     forty_two_cells.append((x, y, x1, y1, x2, y2))
                     continue
 
-                cell = grid[y][x]
+                cell: int = grid[y][x]
                 if (cell & TOP) and not self.is_42_cell(x, y - 1):
                     self._draw_wall_rect(surface, x1, y1, x2, y1, wall_color,
                                          thickness)
@@ -247,12 +249,14 @@ class Drawer:
                 thickness=thickness,
             )
 
-        pacgums = self.get_pacgums_pos(self.game.state.pacgums)
+        pacgums: List[Tuple[int, int]] = self.get_pacgums_pos(
+            self.game.state.pacgums)
         for x, y in pacgums:
-            gumx = offset_x + x * cell_size + cell_size // 2
-            gumy = offset_y + y * cell_size + cell_size // 2
+            gumx: int = offset_x + x * cell_size + cell_size // 2
+            gumy: int = offset_y + y * cell_size + cell_size // 2
             py.draw.circle(surface, 'white', (gumx, gumy), 3)
-        superpacgums = self.get_pacgums_pos(self.game.state.super_pacgums)
+        superpacgums: List[Tuple[int, int]] = self.get_pacgums_pos(
+            self.game.state.super_pacgums)
         for x, y in superpacgums:
             gumx = offset_x + x * cell_size + cell_size // 2
             gumy = offset_y + y * cell_size + cell_size // 2
@@ -261,7 +265,7 @@ class Drawer:
         # Draw Pacman and ghosts
         ghosts: List[Tuple[Ghost, py.Surface]] = self.get_ghosts_image()
         for gh in ghosts:
-            rect = gh[1].get_rect()
+            rect: py.Rect = gh[1].get_rect()
             gh_x: float = (offset_x + gh[0].visual_x
                            * cell_size + cell_size // 2)
             gh_y: float = (offset_y + gh[0].visual_y
@@ -270,12 +274,15 @@ class Drawer:
             surface.blit(gh[1], rect)
 
         # Draw the pacgums
+        pac_x: float
+        pac_y: float
         pac_x, pac_y = ((self.game.state.pacman.visual_x,
                          self.game.state.pacman.visual_y)
                         if self.game.state.pacman
                         else (0, 0))
-        cx = offset_x + pac_x * cell_size + cell_size // 2
-        cy = offset_y + pac_y * cell_size + cell_size // 2
+        cx: float | int = offset_x + pac_x * cell_size + cell_size // 2
+        cy: float | int = offset_y + pac_y * cell_size + cell_size // 2
+        icon: py.Surface
         icon, rect = self.update_direction()
         rect.center = (int(cx), int(cy))
         surface.blit(icon, rect)
@@ -290,8 +297,8 @@ class Drawer:
         Returns:
             A resized Pygame surface representing the current Pac-Man frame.
         """
-        sx = 40
-        sy = 40
+        sx: int = 40
+        sy: int = 40
         if 20 > self.game.size[0] > 15:
             sx = 30
         elif self.game.size[0] >= 20:
@@ -300,7 +307,7 @@ class Drawer:
             sy = 30
         elif self.game.size[1] >= 20:
             sy = 20
-        img = pacman[self.togle]
+        img: py.Surface = pacman[self.togle]
         return py.transform.scale(img, (sx, sy))
 
     def get_ghosts_image(self) -> List[Tuple[Ghost, py.Surface]]:
@@ -311,7 +318,7 @@ class Drawer:
             resized image surface.
         """
         ghosts: List[Ghost] = self.game.state.ghosts
-        res = []
+        res: List[Tuple[Ghost, py.Surface]] = []
         img: py.Surface | None = None
         sx = 40
         sy = 40
@@ -351,7 +358,8 @@ class Drawer:
             A tuple containing the transformed Pac-Man image and its bounding
             rectangle.
         """
-        angle = 0
+        angle: int = 0
+        rotated_img: py.Surface
         if (self.game.next_direction is Direction.NORTH):
             angle = 90
         if (self.game.next_direction is Direction.SOUTH):
@@ -366,5 +374,5 @@ class Drawer:
             rotated_img = py.transform.flip(self.pacman, True, False)
         else:
             rotated_img = py.transform.rotate(self.pacman, angle=angle)
-        new_rect = rotated_img.get_rect()
+        new_rect: py.Rect = rotated_img.get_rect()
         return rotated_img, new_rect

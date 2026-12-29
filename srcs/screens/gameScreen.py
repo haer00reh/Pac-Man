@@ -6,7 +6,7 @@ import sys
 from srcs.game import Direction
 from srcs.config import GameResults
 from typing import Tuple
-from srcs.button import Button
+# from srcs.button import Button
 from srcs.event_handler import InputState
 from srcs.implementation import Box
 
@@ -206,7 +206,7 @@ class GameScreen(Screen):
     #             if self.menu_btn.clicked(e):
     #                 self.next_screen = Screens.MENUSCREEN
 
-    def pause_screen(self, sc: py.Surface):
+    def pause_screen(self, sc: py.Surface) -> None:
         w: int = 800
         h: int = 400
         center: Tuple[int, int] = (self.w // 2, self.h // 2)

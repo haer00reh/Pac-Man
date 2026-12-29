@@ -36,6 +36,7 @@ class MenuScreen(Screen):
             (self.width // 2, (self.height // 2) + 220),
             py.image.load("assets/exit_btn.png")
         )
+        self.quit_message: py.Surface = py.image.load("assets/quit.png")
         py.display.set_caption(self.caption_text)
 
     def draw(self, screen: py.Surface) -> None:
@@ -56,6 +57,8 @@ class MenuScreen(Screen):
         self.leaderboard_btn.draw(screen)
         self.help_btn.draw(screen)
         self.exit_btn.draw(screen)
+        screen.blit(
+            self.quit_message, (self.width - 200, self.height - 60))
 
     def update(self, dt: float, surface: py.Surface) -> None:
         """Update the main menu screen state.
@@ -83,13 +86,11 @@ class MenuScreen(Screen):
         Returns:
             None
         """
-        # if self.exit_btn.clicked(events):
-        #     self.quit = True
         if self.start_btn.clicked(events):
             self.next_screen = Screens.GAMESCREEN
         if self.leaderboard_btn.clicked(events):
             self.next_screen = Screens.LEADERBOARDSCREEN
         if self.help_btn.clicked(events):
             self.next_screen = Screens.INSTRUCTIONSCREEN
-        if self.exit_btn.clicked(events):
+        if self.exit_btn.clicked(events) or events.pressed("quit"):
             self.quit = True

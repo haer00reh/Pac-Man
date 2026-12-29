@@ -32,20 +32,19 @@ class InstructionScreen(Screen):
             "[F] : Toggle ghost freezing",
             "[S] : Toggle frightened mode",
         ]
-        self.w: int
-        self.h: int
-        self.w, self.h = py.display.get_window_size()
+        self.w: int = w
+        self.h: int = h
         self.how_to_play: py.Surface = Font.CUSTOM(size=20).render(
             "how to play", True, 'yellow'
         )
         self.cheats: py.Surface = Font.CUSTOM(size=20).render(
             "Cheat Modes", True, 'yellow'
         )
-        self.message: py.Surface = Font.CUSTOM(size=15).render(
+        self.message: py.Surface = Font.CUSTOM(size=25).render(
             "[SPACE]: menu", True, 'yellow'
         )
         self.quit: bool = False
-
+        self.quit_message: py.Surface = py.image.load("assets/quit.png")
         py.display.set_caption(self.caption_text)
 
     def draw(self, screen: py.Surface) -> None:
@@ -72,13 +71,15 @@ class InstructionScreen(Screen):
             self.cheats.get_rect(
                 center=((self.w * 2) // 3, 400)
                 ))
+        self.get_game_instructions(screen)
+        self.get_cheats(screen)
         screen.blit(
             self.message,
             self.message.get_rect(
-                center=(self.w * 3 // 4, self.h - 20))
+                center=(self.w * 3 // 5, self.h - 30))
         )
-        self.get_game_instructions(screen)
-        self.get_cheats(screen)
+        screen.blit(
+            self.quit_message, (self.w - 200, self.h - 60))
 
     def update(self, dt: float, surface: py.Surface) -> None:
         """Update the instructions screen state.
@@ -105,6 +106,8 @@ class InstructionScreen(Screen):
         """
         if e.pressed('space'):
             self.next_screen = Screens.MENUSCREEN
+        if e.pressed('quit'):
+            self.quit = True
 
     def get_game_instructions(self, sc: py.Surface) -> None:
         """ get and draw gameplay instructions
