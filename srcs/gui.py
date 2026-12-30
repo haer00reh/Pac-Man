@@ -47,6 +47,11 @@ class GUI:
         self.events: InputState = InputState()
 
     def close_request(self) -> None:
+        """Handle window-close requests by setting the game's quit flag.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if (self.events.close_requested):
             self.quit = True
 

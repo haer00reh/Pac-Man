@@ -6,7 +6,7 @@ import sys
 from srcs.game import Direction
 from srcs.config import GameResults
 from typing import Tuple
-# from srcs.button import Button
+from srcs.button import Button
 from srcs.event_handler import InputState
 from srcs.implementation import Box
 
@@ -34,14 +34,14 @@ class GameScreen(Screen):
         py.display.set_caption(self.caption_text)
         self.timer: float = 0
         self.pause_action: bool = False
-        # self.menu_btn: Button = Button(
-        #     ((self.w * 1) // 3, (self.h // 2)),
-        #     "Menu".upper()
-        # )
-        # self.resume_btn: Button = Button(
-        #     ((self.w * 2) // 3, (self.h // 2)),
-        #     "resume".upper()
-        # )
+        self.resume_btn: Button = Button(
+            ((self.w // 2) - 200, (self.h // 2)),
+            py.image.load("assets/resume_btn_last.png")
+        )
+        self.menu_btn: Button = Button(
+            ((self.w // 2) + 200, (self.h // 2)),
+            py.image.load("assets/menu_btn_last.png")
+        )
 
     def get_score(self) -> py.Surface:
         """Render the player's current score.
@@ -94,8 +94,6 @@ class GameScreen(Screen):
     def draw(self, screen: py.Surface) -> None:
         """Render the game screen and its interface elements.
 
-        Draws the maze, score, timer, current level, and remaining lives.
-
         Args:
             screen: Pygame surface on which the game screen is rendered.
 
@@ -118,11 +116,6 @@ class GameScreen(Screen):
 
     def update(self, dt: float, surface: py.Surface) -> None:
         """Update the game state and handle gameplay transitions.
-
-        Updates the game logic, controls the maze animation timing, handles
-        level completion, and determines whether to transition to the game-over
-        or victory screen. Stores the final game results when a transition
-        occurs.
 
         Args:
             dt: Time elapsed since the previous frame, in seconds.
@@ -157,8 +150,6 @@ class GameScreen(Screen):
     def toggle_cheat(self, cheat: Cheats) -> None:
         """Toggle a cheat option when cheats are enabled.
 
-        Changes the activation state of the specified cheat.
-
         Args:
             cheat: Cheat option whose activation state should be toggled.
 
@@ -170,9 +161,6 @@ class GameScreen(Screen):
 
     def event_handler(self, e: InputState) -> None:
         """Handle keyboard events during gameplay.
-
-        Maps directional keys to player movement and designated keys to
-        gameplay cheat options.
 
         Args:
             events: List of Pygame events to process.
@@ -200,19 +188,27 @@ class GameScreen(Screen):
             self.toggle_cheat(Cheats.BACK_SKIP)
         elif e.pressed("s"):
             self.toggle_cheat(Cheats.FRIGHTEN)
-    #         if self.pause_action and e.type == py.MOUSEBUTTONDOWN:
-    #             if self.resume_btn.clicked(e):
-    #                 self.pause_action = not self.pause_action
-    #             if self.menu_btn.clicked(e):
-    #                 self.next_screen = Screens.MENUSCREEN
+        elif self.menu_btn.clicked(e):
+            self.next_screen = Screens.MENUSCREEN
+        elif self.resume_btn.clicked(e):
+            self.pause_action = not self.pause_action
 
     def pause_screen(self, sc: py.Surface) -> None:
+        """Draw the pause screen with its menu and resume buttons.
+
+        Args:
+            sc (py.Surface): The Pygame surface on which to draw
+                the pause screen.
+
+        Returns:
+            None: This method does not return a value.
+        """
         w: int = 800
         h: int = 400
         center: Tuple[int, int] = (self.w // 2, self.h // 2)
         box = Box(center, w, h, (0, 0, 0))
         box.draw(sc)
-        # self.menu_btn.draw(sc)
-        # self.resume_btn.draw(sc)
+        self.menu_btn.draw(sc)
+        self.resume_btn.draw(sc)
 
         py.display.flip()

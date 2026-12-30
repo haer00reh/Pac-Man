@@ -17,7 +17,8 @@ def main() -> None:
 
         from srcs.gui import GUI
         if len(sys.argv) != 2:
-            print("Usage: python main.py <config.json>", file=sys.stderr)
+            print("Usage: uv run python3 pac-man.py <config.json>",
+                  file=sys.stderr)
             sys.exit(1)
         gui: GUI = GUI()
         gui.render()
@@ -26,6 +27,14 @@ def main() -> None:
 
 
 def check_module(name: str) -> bool:
+    """Check whether a Python module is available for import.
+
+    Args:
+        name (str): The name of the module to check.
+
+    Returns:
+        bool: True if the module can be found, False otherwise.
+    """
     return bool(find_spec(name))
 
 

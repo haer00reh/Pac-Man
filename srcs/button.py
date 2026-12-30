@@ -49,6 +49,16 @@ class Button:
         screen.blit(self.img, self.coordinate)
 
     def collidepoint(self, px: int, py: int) -> bool:
+        """Check whether a point lies within the object's rectangular
+            boundaries.
+
+        Args:
+            px (int): The x-coordinate of the point.
+            py (int): The y-coordinate of the point.
+
+        Returns:
+            bool: True if the point is inside the rectangle, False otherwise.
+        """
         return bool(
             self.coordinate[0] <= px < self.coordinate[0] + self.w
             and self.coordinate[1] <= py < self.coordinate[1] + self.h

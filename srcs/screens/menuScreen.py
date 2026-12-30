@@ -30,7 +30,7 @@ class MenuScreen(Screen):
         )
         self.help_btn: Button = Button(
             (self.width // 2, (self.height // 2) + 120),
-            py.image.load("assets/help_btn.png")
+            py.image.load("assets/instructions_btn_last.png")
         )
         self.exit_btn: Button = Button(
             (self.width // 2, (self.height // 2) + 220),

@@ -109,12 +109,12 @@ class Drawer:
             Draw a thick wall
             centered cleanly along the segment (x1, y1) -> (x2, y2).
         """
-        half = thickness // 2
+        half: int = thickness // 2
         if y1 == y2:
             # Horizontal wall
-            left = min(x1, x2) - half
-            top = y1 - half
-            width = abs(x2 - x1) + thickness
+            left: int = min(x1, x2) - half
+            top: int = y1 - half
+            width: int = abs(x2 - x1) + thickness
             py.draw.rect(surface, color, py.Rect(left, top, width, thickness))
         elif x1 == x2:
             # Vertical wall
@@ -136,10 +136,10 @@ class Drawer:
         thickness: int = 8,
     ) -> None:
         """Draw a single '42' cell filled and walled in one unified color."""
-        cell = self.maze[y][x]
+        cell: int = self.maze[y][x]
 
         # Fill the interior of the '42' cell using the same color as its walls
-        cell_rect = py.Rect(x1, y1, x2 - x1, y2 - y1)
+        cell_rect: py.Rect = py.Rect(x1, y1, x2 - x1, y2 - y1)
         py.draw.rect(surface, color, cell_rect)
 
         if cell & TOP:
