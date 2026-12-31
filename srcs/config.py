@@ -30,7 +30,17 @@ class Config(BaseModel):
     def reject_duplicate_params(
         pairs: list[tuple[str, Any]],
     ) -> dict[str, Any]:
-        """Build a JSON object mapping while rejecting duplicate keys."""
+        """Build a JSON object mapping while rejecting duplicate keys.
+
+        Args:
+            pairs: Key-value pairs parsed from a JSON object.
+
+        Returns:
+            Mapping constructed from the supplied pairs.
+
+        Raises:
+            ValueError: If a key occurs more than once.
+        """
         params: dict[str, Any] = {}
         for key, value in pairs:
             if key in params:
@@ -40,7 +50,15 @@ class Config(BaseModel):
 
     @staticmethod
     def check_values(value: Any, path: str = "config") -> None:
-        """Reject negative numeric values recursively in JSON data."""
+        """Reject negative numeric values recursively in JSON data.
+
+        Args:
+            value: JSON value to validate.
+            path: Human-readable location used in validation errors.
+
+        Raises:
+            ValueError: If a numeric value is negative.
+        """
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             if value < 0:
                 raise ValueError(f"{path} cannot be negative")
@@ -52,7 +70,18 @@ class Config(BaseModel):
                 Config.check_values(item, f"{path}[{index}]")
 
     def parse(self, content: str) -> dict[str, Any]:
-        """Parse JSON text and reject duplicate keys and negative values."""
+        """Parse JSON text and reject duplicate keys and negative values.
+
+        Args:
+            content: JSON text to parse.
+
+        Returns:
+            Parsed and validated configuration data.
+
+        Raises:
+            json.JSONDecodeError: If the JSON text is malformed.
+            ValueError: If duplicate keys or negative values are found.
+        """
         data: dict[str, Any] = json.loads(
             content, object_pairs_hook=self.reject_duplicate_params
         )
@@ -112,13 +141,28 @@ class GameResults():
 
     @classmethod
     def _getinstance(cls) -> 'GameResults':
-        """Return the initialized singleton or raise if it is unavailable."""
+        """Return the initialized singleton.
+
+        Returns:
+            The initialized shared game results instance.
+
+        Raises:
+            RuntimeError: If no game results instance has been initialized.
+        """
         if cls._instance is None:
             raise RuntimeError("Game results have not been initialized")
         return cls._instance
 
     def __new__(cls, *args: Any, **kwargs: Any) -> 'GameResults':
-        """Create and retain the single shared results instance."""
+        """Create and retain the single shared results instance.
+
+        Args:
+            *args: Positional arguments accepted by the constructor.
+            **kwargs: Keyword arguments accepted by the constructor.
+
+        Returns:
+            The shared game results instance.
+        """
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
@@ -126,7 +170,13 @@ class GameResults():
     def __init__(
         self, score: int, level: int, file: str = 'highscores.json'
     ) -> None:
-        """Store the final score, completed level, and high-score path."""
+        """Store the final score, completed level, and high-score path.
+
+        Args:
+            score: Final player score.
+            level: Highest or completed level.
+            file: Path to the high-score records file.
+        """
         self.score = score
         self.level = level
         self.file = file

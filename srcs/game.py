@@ -71,7 +71,17 @@ class Game(BaseModel):
 
     @classmethod
     def _getconfig(cls, file_path: str | None) -> str:
-        """Load a configuration file and return its high-score path."""
+        """Load a configuration file and return its high-score path.
+
+        Args:
+            file_path: Path to the configuration JSON file.
+
+        Returns:
+            Path to the configured high-score file.
+
+        Raises:
+            ValueError: If no configuration path is provided.
+        """
         if file_path is None:
             raise ValueError("Config file not found")
         config = Config(file_path=file_path)
@@ -79,7 +89,14 @@ class Game(BaseModel):
         return config.highscore_file
 
     def setup(self, file_path: str | None) -> None:
-        """Load the configuration and initialize the first level."""
+        """Load the configuration and initialize the first level.
+
+        Args:
+            file_path: Path to the configuration JSON file.
+
+        Raises:
+            ValueError: If no configuration path is provided.
+        """
         if file_path is None:
             raise ValueError("Config file not found")
         self.config.file_path = file_path
@@ -92,7 +109,11 @@ class Game(BaseModel):
         self.status = "running"
 
     def load_level(self, level_index: int) -> None:
-        """Generate and initialize the requested level."""
+        """Generate and initialize the requested level.
+
+        Args:
+            level_index: Zero-based index of the level to load.
+        """
         levels = self.config.data.get("level")
         if not isinstance(levels, list) or not 0 <= level_index < len(levels):
             print(f"{RED}Level not found: {level_index}", file=sys.stderr)
@@ -133,7 +154,11 @@ class Game(BaseModel):
         self.valid_set = set(self.valid_positions)
 
     def closest_euclidean_valid(self) -> tuple[int, int]:
-        """Return the valid tile nearest to the center of the maze."""
+        """Return the valid tile nearest to the center of the maze.
+
+        Returns:
+            Coordinates of the closest valid tile.
+        """
         width = len(self.maze[0])
         height = len(self.maze)
         center = (width // 2, height // 2)
@@ -196,12 +221,25 @@ class Game(BaseModel):
             )
 
     def set_direction(self, direction: Direction) -> None:
-        """Call this from your input handler."""
+        """Buffer a requested movement direction.
+
+        Args:
+            direction: Direction received from the input handler.
+        """
         if direction in Direction:
             self.next_direction = direction
 
     def can_move(self, x: int, y: int, direction: Direction) -> bool:
-        """Return whether a grid position permits movement in a direction."""
+        """Return whether a grid position permits movement in a direction.
+
+        Args:
+            x: Horizontal grid coordinate.
+            y: Vertical grid coordinate.
+            direction: Requested movement direction.
+
+        Returns:
+            True when movement in the requested direction is possible.
+        """
         if direction not in Direction:
             return False
         if direction.value is None:
@@ -268,7 +306,11 @@ class Game(BaseModel):
                 ghost.chase(self.maze, blinky)
 
     def eat_ghost(self, ghost: Ghost) -> None:
-        """Award a ghost's score and respawn it at its start position."""
+        """Award a ghost's score and respawn it at its start position.
+
+        Args:
+            ghost: Ghost that Pac-Man collected.
+        """
         self.state.score += ghost.score
         self.state.frozen_timer = 8.0
         ghost.frozen = True
@@ -348,7 +390,11 @@ class Game(BaseModel):
                                     if not g.eaten]
 
     def update_frightened(self, delta_time: float) -> None:
-        """Reduce the frightened timer and restore ghost states at expiry."""
+        """Reduce the frightened timer and restore ghost states at expiry.
+
+        Args:
+            delta_time: Time elapsed since the previous update, in seconds.
+        """
         if self.state.frightened_timer < 0:
             return
         self.state.frightened_timer -= delta_time
@@ -362,7 +408,11 @@ class Game(BaseModel):
                     GHOST_STEP = DEF_GHOST_STEP
 
     def update_frozen(self, delta_time: float) -> None:
-        "updates the frozen timer when a ghost has just been eaten"
+        """Update the frozen timer after a ghost has been eaten.
+
+        Args:
+            delta_time: Time elapsed since the previous update, in seconds.
+        """
         if self.state.frozen_timer <= 0:
             return
         self.state.frozen_timer -= delta_time
@@ -373,11 +423,19 @@ class Game(BaseModel):
                     ghost.frozen = False
 
     def check_game_over(self) -> bool:
-        """Return whether the remaining lives or time make the game end."""
+        """Return whether the remaining lives or time make the game end.
+
+        Returns:
+            True when the game is over.
+        """
         return self.state.lives <= 0 or self.time_left <= 0
 
     def check_level_completion(self) -> bool:
-        """Return whether all Pac-Gums and Super Pac-Gums are eaten."""
+        """Return whether all Pac-Gums and Super Pac-Gums are eaten.
+
+        Returns:
+            True when the level contains no uneaten collectibles.
+        """
         return (all(g.eaten for g in self.state.pacgums)
                 and all(g.eaten for g in self.state.super_pacgums))
 
@@ -404,7 +462,11 @@ class Game(BaseModel):
         self.level_completed = True
 
     def update(self, delta_time: float) -> None:
-        """updates the game state attribues with each call."""
+        """Update the game state for an elapsed time interval.
+
+        Args:
+            delta_time: Time elapsed since the previous update, in seconds.
+        """
         if self.status != "running":
             return
 

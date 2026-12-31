@@ -13,7 +13,16 @@ DIRECTIONS = [
 
 def open_neighbors(x: int, y: int, maze: list[list[int]]
                    ) -> list[tuple[int, int]]:
-    """Tiles you can step to from (x, y) without crossing a wall."""
+    """Return tiles reachable from a position without crossing a wall.
+
+    Args:
+        x: Horizontal grid coordinate.
+        y: Vertical grid coordinate.
+        maze: Maze represented as wall-bit integers.
+
+    Returns:
+        Coordinates of the open neighboring tiles.
+    """
     result = []
 
     for dx, dy, wall, opposite_wall in DIRECTIONS:
@@ -85,17 +94,39 @@ class Ghost(BaseModel):
         self.edible = False
 
     def get_ahead_position(self, distance: int) -> tuple[int, int]:
-        """Return Pac-Man's position projected ahead by a tile distance."""
+        """Return Pac-Man's position projected ahead by a tile distance.
+
+        Args:
+            distance: Number of tiles to project ahead.
+
+        Returns:
+            Projected Pac-Man grid coordinates.
+        """
         dx, dy = self.pacman.direction
         return (self.pacman.x + dx * distance, self.pacman.y + dy * distance)
 
     def get_target(self, blinky: "Ghost | None" = None) -> tuple[int, int]:
-        """Blinky's behaviour by default: go straight for pacman."""
+        """Return the default target, Pac-Man's current position.
+
+        Args:
+            blinky: Optional Blinky ghost reference used by specialized ghosts.
+
+        Returns:
+            Pac-Man's current grid coordinates.
+        """
         return self.pacman.x, self.pacman.y
 
     def snap_to_valid(self, target: tuple[int, int],
                       maze: list[list[int]]) -> tuple[int, int]:
-        """Pinky/Inky targets can land in a wall or outside the maze."""
+        """Snap a target outside the walkable maze to the nearest valid tile.
+
+        Args:
+            target: Target grid coordinates.
+            maze: Maze represented as wall-bit integers.
+
+        Returns:
+            Valid grid coordinates nearest to the target.
+        """
         tx, ty = target
         if (0 <= ty < len(maze) and 0 <= tx < len(maze[0])
                 and maze[ty][tx] != FULL_WALL):
@@ -112,7 +143,17 @@ class Ghost(BaseModel):
         goal: tuple[int, int],
         maze: list[list[int]],
     ) -> tuple[int, int] | None:
-        """BFS: returns the next tile on the shortest path to goal."""
+        """Return the next tile on the shortest path to a goal.
+
+        Args:
+            start: Starting grid coordinates.
+            goal: Destination grid coordinates.
+            maze: Maze represented as wall-bit integers.
+
+        Returns:
+            Next grid coordinate on the shortest path, or None when no path
+            exists.
+        """
         if start == goal:
             return start
         queue = deque([start])
@@ -135,7 +176,12 @@ class Ghost(BaseModel):
 
     def chase(self, maze: list[list[int]], blinky: "Ghost | None" = None
               ) -> None:
-        """Move one tile toward this ghost's computed target."""
+        """Move one tile toward this ghost's computed target.
+
+        Args:
+            maze: Maze represented as wall-bit integers.
+            blinky: Optional Blinky ghost reference used to compute the target.
+        """
         target = self.snap_to_valid(self.get_target(blinky), maze)
         step = self.move((self.x, self.y), target, maze)
         if step is not None:
@@ -144,7 +190,11 @@ class Ghost(BaseModel):
             self.x, self.y = step
 
     def run(self, maze: list[list[int]]) -> None:
-        """Used while the ghost is edible."""
+        """Move an edible ghost toward the farthest open neighboring tile.
+
+        Args:
+            maze: Maze represented as wall-bit integers.
+        """
         options = open_neighbors(self.x, self.y, maze)
         if options:
             self.prev_x = self.x
