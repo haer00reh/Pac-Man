@@ -1,16 +1,15 @@
 all:
-	@clear
-	@uv run python3 pac-man.py config.json
+	uv run python3 pac-man.py config.json
 
 run:
-	@clear
-	@uv run python3 pac-man.py config.json
+	clear
+	uv run python3 pac-man.py config.json
 
 clean:
-	@rm -rf srcs/__pycache* srcs/*/__pycache* .mypy_cache build dist
+	rm -rf srcs/__pycache* srcs/*/__pycache* .mypy_cache build dist
 
 fclean: clean
-	@rm -rf .venv
+	rm -rf .venv
 
 install:
 	uv sync
@@ -31,7 +30,5 @@ lint:
 	--warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs \
 	--check-untyped-defs
 
-test:
-	uv run python3 test.py
 
 re: clean all
